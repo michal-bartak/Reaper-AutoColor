@@ -14,22 +14,22 @@ Use clearing to remove colours you no longer want, or to start over after you ch
 
 ## The Clear menu
 
-The **Clear…** button is on the action bar of the configuration window. It opens a menu with three choices. Each choice decides which objects lose their colour.
+The **Clear…** button is on the action bar of the configuration window. It clears only objects of the open tab's type. For example, with the **Regions** tab open, it clears region colours, and tracks, items and markers keep their colours.
+
+The menu has three choices, and each names the open tab's object type. On the **Tracks** tab they are:
 
 | Menu item | What it clears |
 |---|---|
-| **Clear colours the rules match** | Only objects that the current rules assign a colour to. Other colours stay. |
-| **Clear selected objects** | The selected objects, whether or not a rule matches them. |
-| **Clear EVERY custom colour in the project…** | Every custom colour in the project, including colours that AutoColor never set. AutoColor asks for confirmation first. |
+| **Clear track colours the rules match** | Only tracks that the current rules assign a colour to. Other colours stay. |
+| **Clear colours on selected tracks** | The selected tracks, whether or not a rule matches them. |
+| **Clear EVERY track colour in the project…** | Every track colour in the project, including colours that AutoColor never set. AutoColor asks for confirmation first. |
 
-**Clear colours the rules match** includes items that are coloured because their track rule has the **FI** (force item colour) switch on. It also includes tracks that take their colour from a folder. See [Folders](/Reaper-AutoColor/usage/colours/#folders) and [Items and their track's colour](/Reaper-AutoColor/usage/items/#items-and-their-tracks-colour).
-
-**Clear selected objects** decides which selected objects to clear in the same way as the **Selection** button. See [Selection](/Reaper-AutoColor/usage/applying/#selection).
+On the **Tracks** tab, **Clear track colours the rules match** includes tracks that take their colour from a folder, and items that are coloured because their track rule has the **FI** (force item colour) switch on. On the **Items** tab, **Clear item colours the rules match** includes those items as well. See [Folders](/Reaper-AutoColor/usage/colours/#folders) and [Items and their track's colour](/Reaper-AutoColor/usage/items/#items-and-their-tracks-colour).
 
 Each clear is one undo point. REAPER's undo (`Cmd`/`Ctrl`+`Z`) restores the colours.
 
 :::caution
-**Clear EVERY custom colour in the project…** also removes colours you set by hand and colours set by other tools.
+**Clear EVERY … colour in the project…** also removes colours you set by hand and colours set by other tools.
 :::
 
 Clearing an item's colour also clears the colours of all its takes. See [Takes](/Reaper-AutoColor/usage/items/#takes).
@@ -52,8 +52,8 @@ On the **Icons** tab, the **Clear…** menu removes track icons instead of colou
 
 The action differs from the **Clear…** menu in these ways:
 
-- It never clears regions or markers when clearing the selection.
-- It clears both the selected tracks and the selected items. It does not choose between them by which you clicked last.
+- It does not depend on a tab. It clears tracks, items, regions and markers at once.
+- When it clears the selection, it clears the selected tracks and the selected items, and never regions or markers.
 - It cannot clear every custom colour in the project. That choice is available only in the window, so that a single keyboard shortcut cannot remove every colour.
 - It does not clear track icons.
 
@@ -80,7 +80,7 @@ For items, the reset is the recommended way to make items show their track's col
 
 ## Limitations
 
-On REAPER older than 7.62, region and marker colours cannot be cleared, and **Clear selected objects** leaves regions and markers unchanged. See [REAPER versions before 7.62](/Reaper-AutoColor/requirements/#reaper-versions-before-762).
+On REAPER older than 7.62, clearing the selection on the **Regions** and **Markers** tabs does nothing. See [REAPER versions before 7.62](/Reaper-AutoColor/requirements/#reaper-versions-before-762).
 
 ## Where to go next
 

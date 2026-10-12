@@ -27,7 +27,7 @@ into CI or a pre-commit hook.
 **`mockreaper.lua`** models the awkward parts of the API faithfully, because
 those are where the bugs live: `P_NAME` returns `false` on the master track,
 media items carry no name (only their active take does), `SetProjectMarker4`
-treats colour 0 as *leave unchanged* so it cannot clear, and the project change
+treats colour 0 as *leave unchanged*, and the project change
 counter ticks on **our own** writes — which is what makes the auto-loop's
 self-retrigger guard testable.
 

@@ -302,10 +302,53 @@ function M.toggle_auto()
 end
 
 --------------------------------------------------------------------- actions
+-- Apply now, Selection and Clear act on the open tab's objects only.
+
+-- What each tab needs enumerated. Items bring their tracks, and tracks their
+-- items: either way the track->item cascade (FI) is involved.
+local TAB_NEEDS = {
+  track  = { want_markers = false },
+  icon   = { want_items = false, want_markers = false },
+  item   = { want_markers = false },
+  region = { want_tracks = false, want_items = false },
+  marker = { want_tracks = false, want_items = false },
+}
+
+local function tab_scope(selected)
+  local kind = st.active_kind or 'track'
+  local s = { kind = kind, selected_only = selected or nil }
+  for k, v in pairs(TAB_NEEDS[kind] or {}) do s[k] = v end
+  -- A selection enumerates selected items only, not a selected track's items,
+  -- so Selection on Tracks stays with the tracks.
+  if selected and kind == 'track' then s.want_items = false end
+  return s
+end
+
+local function plural(n, noun) return n .. ' ' .. noun .. (n == 1 and '' or 's') end
+
+--- A selection action on a REAPER that cannot report marker selection would
+--- find nothing; say why instead of "nothing is selected".
+local function marker_selection_unknown()
+  local kind = st.active_kind
+  if (kind == 'region' or kind == 'marker') and not targets.marker_selection_known() then
+    M.toast('Reading the ' .. kind .. ' selection needs REAPER 7.62 or later.')
+    return true
+  end
+  return false
+end
+
+local function undo_desc(selected)
+  local kind = st.active_kind or 'track'
+  local what = (kind == 'icon') and 'Set track icons'
+               or ('Colorize ' .. rulesmod.KIND_LABEL[kind]:lower())
+  return what .. (selected and ' in selection' or '') .. ' by name'
+end
+
 function M.apply_all()
   M.flush(true)
-  config.bump_override_rev()      -- the rules decide again, everywhere
-  local stats = apply.run(0, st.cfg.rules, st.cfg.options, {}, 'Colorize by name')
+  config.bump_override_rev(st.active_kind)     -- the rules decide again, here
+  local stats = apply.run(0, st.cfg.rules, st.cfg.options, tab_scope(false),
+                          undo_desc(false))
   M.refresh_entries(true)
   M.toast(M.applied_text(stats))
 end
@@ -316,91 +359,68 @@ function M.applied_text(stats)
     return (stats.matched == 0 and (stats.icon_matched or 0) == 0)
            and 'No rule matched anything.' or 'Already up to date.'
   end
-  local ni = stats.icons_written or 0
-  local nc = stats.written - ni
-  local parts = {}
-  if nc > 0 then parts[#parts + 1] = string.format('Coloured %d object%s', nc, nc == 1 and '' or 's') end
-  if ni > 0 then parts[#parts + 1] = string.format('set %d icon%s', ni, ni == 1 and '' or 's') end
-  local s = table.concat(parts, ', ') .. '.'
-  return s:sub(1, 1):upper() .. s:sub(2)
-end
-
---- The scope for a selection action, once the cursor context has decided which
---- of two live selections was meant. Shared by apply and clear so the two can
---- never disagree about what "the selection" is.
---- @return opts, focus, noun
-local function selection_scope()
-  local focus, _, _, nmk = targets.selection_focus(0)
-  -- Markers and regions ARE enumerated: targets.markers reads B_UISEL and
-  -- flags the unselected ones as context, so they filter themselves while
-  -- still anchoring a gradient's runs.
-  local opts  = { selected_only = true }
-  local noun  = 'object'
-
-  if focus == 'items' then
-    -- Tracks stay enumerated but none of them is writable: folder inheritance
-    -- and the track->item cascade still need to see them.
-    opts.tracks_as_context = true
-    noun = 'item'
-  elseif focus == 'tracks' then
-    opts.want_items = false
-    noun = 'track'
-  end
-
-  -- A selected region alongside a selected track makes "3 selected tracks" a
-  -- lie, so fall back to the neutral noun rather than pick a side.
-  if nmk and nmk > 0 and focus ~= nil then noun = 'object' end
-  if focus == nil and nmk and nmk > 0 then noun = 'object' end
-  return opts, focus, noun
+  if st.active_kind == 'icon' then return 'Set ' .. plural(stats.written, 'icon') .. '.' end
+  local ni = stats.items_written or 0
+  return 'Coloured ' .. plural(stats.written - ni, rulesmod.OBJECT_NOUN[st.active_kind])
+         .. (ni > 0 and (', ' .. plural(ni, 'item')) or '') .. '.'
 end
 
 function M.apply_selection()
   M.flush(true)
-  local scope, _, noun = selection_scope()
-  local stats = apply.run(0, st.cfg.rules, st.cfg.options, scope,
-                          'Colorize selection by name')
+  if marker_selection_unknown() then return end
+  local noun  = rulesmod.OBJECT_NOUN[st.active_kind]
+  local stats = apply.run(0, st.cfg.rules, st.cfg.options, tab_scope(true),
+                          undo_desc(true))
   M.refresh_entries(true)
-  local ni = stats.icons_written or 0
-  M.toast(stats.scanned == 0 and 'Nothing is selected.'
-          or string.format('Coloured %d of %d selected %s%s%s.',
-                           stats.written - ni, stats.scanned, noun,
-                           stats.scanned == 1 and '' or 's',
-                           ni > 0 and string.format(', set %d icon%s', ni,
-                                                    ni == 1 and '' or 's') or ''))
+  if stats.scanned == 0 then
+    M.toast('No ' .. noun .. ' is selected.')
+  elseif st.active_kind == 'icon' then
+    M.toast(string.format('Set %s on %d selected %s.', plural(stats.written, 'icon'),
+                          stats.scanned, noun .. (stats.scanned == 1 and '' or 's')))
+  else
+    M.toast(string.format('Coloured %d of %s.', stats.written,
+                          plural(stats.scanned, 'selected ' .. noun)))
+  end
 end
 
---- scope: 'matched' | 'all' | 'selected'
---- 'selected' narrows the enumeration instead of the plan: markers and regions
---- have no usable selection state, and unselected tracks still come back as
---- context, which plan_clear skips.
+--- scope: 'matched' | 'all' | 'selected'. Colour tabs only; the Icons tab
+--- has clear_icons.
 function M.clear_colors(scope)
   M.flush(true)
-  local sel = (scope == 'selected')
-  local sopts, _, noun = selection_scope()
-  local entries = targets.all(0, sel and sopts or {})
-  local ops = apply.plan_clear(entries, st.cfg.rules, scope, st.cfg.options)
+  local sel  = (scope == 'selected')
+  if sel and marker_selection_unknown() then return end
+  local kind = st.active_kind
+  local noun = rulesmod.OBJECT_NOUN[kind]
+  local entries = targets.all(0, tab_scope(sel))
+  local ops = apply.only_kind(
+    apply.plan_clear(entries, st.cfg.rules, scope, st.cfg.options), kind)
 
   if #ops == 0 then
     if sel then
       -- "nothing selected" and "the selection has no colours to clear" are
       -- different answers and the first one is actionable.
       local n = 0
-      for _, e in ipairs(entries) do if not e.context then n = n + 1 end end
-      M.toast(n == 0 and 'Nothing is selected.'
+      for _, e in ipairs(entries) do
+        if e.kind == kind and not e.context then n = n + 1 end
+      end
+      M.toast(n == 0 and ('No ' .. noun .. ' is selected.')
               or ('No selected ' .. noun .. ' has a colour to clear.'))
     else
-      M.toast('Nothing to clear.')
+      M.toast('No ' .. noun .. ' has a colour to clear.')
     end
     return
   end
 
-  local written = apply.commit(ops, sel and 'Clear colours on selection'
-                                        or 'Clear colours')
+  local written = apply.commit(ops, 'Clear ' .. noun .. ' colours'
+                                    .. (sel and ' in selection' or ''))
   M.refresh_entries(true)
-  M.toast(string.format('Cleared %d %s%s%s.', written,
-                        sel and noun or 'object',
-                        written == 1 and '' or 's',
-                        sel and ' in the selection' or ''))
+  local ni = 0                         -- FI items, cleared from the Tracks tab
+  if kind == 'track' then
+    for _, op in ipairs(ops) do if op.done and op.entry.kind == 'item' then ni = ni + 1 end end
+  end
+  M.toast('Cleared ' .. plural(written - ni, noun)
+          .. (ni > 0 and (', ' .. plural(ni, 'item')) or '')
+          .. (sel and ' in the selection.' or '.'))
 end
 
 --- scope: 'matched' | 'all' | 'selected'. Tracks only.

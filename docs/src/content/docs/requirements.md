@@ -23,12 +23,9 @@ If an older ReaImGui is installed, AutoColor asks you to update it. Update it th
 
 ## REAPER versions before 7.62
 
-REAPER versions before 7.62 do not let a script remove the colour from a marker or region, and do not report which markers and regions are selected. On those versions:
+REAPER versions before 7.62 do not let a script find out which markers and regions are selected. On those versions, **Selection** and the **Clear…** menu's selection entry do nothing on the **Regions** and **Markers** tabs. The status line then says that REAPER 7.62 or later is needed.
 
-- Marker and region colours cannot be cleared back to the default colour. This affects the **Clear…** menu, the `MXM_AutoColor_ClearColors.lua` action and the option **Reset to the default colour when no rule matches**. `MXM_AutoColor_ClearColors.lua` reports how many regions and markers it skipped. Giving markers and regions a colour still works.
-- **Selection** and **Clear selected objects** leave all markers and regions unchanged.
-
-To use these features, update REAPER to 7.62 or later.
+To include selected markers and regions, update REAPER to 7.62 or later.
 
 ## Where to go next
 

@@ -207,13 +207,11 @@ do
     for _, t in ipairs(P.tracks) do t.sel = false end
     for _, i in ipairs(P.items)  do i.sel = false end
     for _, m in ipairs(P.marks)  do m.sel = false end
-    P.set_cursor_context(nil)
   end
 
   clear_sel()
-  check(targets.count_selected_markers(0) == 0, 'no selected regions to start')
+  check(targets.marker_selection_known(), 'this build reports marker selection')
   P.marks[1].sel = true
-  check(targets.count_selected_markers(0) == 1, 'B_UISEL is read back')
 
   -- Unselected markers must still be ENUMERATED, as context: a gradient
   -- grouped into runs needs its neighbours, so leaving them out would give a
@@ -229,75 +227,101 @@ do
   check(nregion == 2, 'both regions are enumerated', nregion .. ' seen')
   check(nctx == 1, 'and the unselected one is context, not missing', nctx .. ' context')
 
-  -- the bug: clearing the selection ignored regions and markers entirely
   app.st.cfg = config.starter()
+  app.st.active_kind = 'region'
   P.marks[1].color = 0x1FF0000
   P.marks[2].color = 0x100FF00
   app.clear_colors('selected')
   check(P.marks[1].color == 0, 'the selected region IS cleared')
   check(P.marks[2].color ~= 0, 'and an unselected one is left alone')
 
+  app.st.active_kind = 'track'
   clear_sel()
 end
 
----------------------------------------------- which selection was meant
+---------------------------------------------- the buttons act on the open tab
 do
-  local targets = require 'targets'
-  local function sel(tracks, items, ctx)
+  local function sel_none()
     for _, t in ipairs(P.tracks) do t.sel = false end
     for _, i in ipairs(P.items)  do i.sel = false end
-    for _, i in ipairs(tracks) do P.tracks[i].sel = true end
-    for _, i in ipairs(items)  do P.items[i].sel  = true end
-    P.set_cursor_context(ctx)
-    return (targets.selection_focus(0))
   end
-
-  check(sel({}, {}, nil) == nil, 'nothing selected has no focus')
-  check(sel({ 1 }, {}, 1) == 'tracks',
-        'a stale "items" context loses to an empty item selection')
-  check(sel({}, { 1 }, 0) == 'items',
-        'and a stale "tracks" context loses to an empty track selection')
-
-  -- the case this whole thing exists for
-  check(sel({ 1 }, { 1 }, 1) == 'items',
-        'both selected, context says items -> items')
-  check(sel({ 1 }, { 1 }, 0) == 'tracks',
-        'both selected, context says track panels -> tracks')
-  check(sel({ 1 }, { 1 }, 2) == 'both',
-        'an envelope context decides nothing, so honour both')
-  check(sel({ 1 }, { 1 }, nil) == 'both',
-        'and so does a build with no GetCursorContext2')
-
-  for _, t in ipairs(P.tracks) do t.sel = false end
-  for _, i in ipairs(P.items)  do i.sel = false end
-  P.set_cursor_context(nil)
-end
-
-do -- a remembered track selection is not written to when items are what is meant
+  local function coloured(list)
+    local n = 0
+    for _, o in ipairs(list) do if colors.from_native(o.color) then n = n + 1 end end
+    return n
+  end
+  local function reset()
+    app.st.active_kind = 'track'; app.clear_colors('all')
+    app.st.active_kind = 'item';  app.clear_colors('all')
+    for _, m in ipairs(P.marks) do m.color = 0 end
+  end
   app.st.cfg = config.starter()
-  app.clear_colors('all')
-  for _, t in ipairs(P.tracks) do t.sel = false end
-  for _, i in ipairs(P.items)  do i.sel = false end
+  table.insert(app.st.cfg.rules.item, 1, require('rules').new('item',
+    { label = 'Guitar', mode = 'substring', pattern = 'gtr', color = 0x3366AA }))
 
-  P.tracks[1].sel = true      -- selected earlier and left behind
-  P.items[1].sel  = true      -- what the user actually clicked
-  P.set_cursor_context(1)     -- ...and the context agrees
+  -- Apply now
+  reset()
+  app.st.active_kind = 'track'
+  app.apply_all()
+  check(coloured(P.tracks) > 0, 'Apply now on Tracks colours tracks')
+  check(coloured(P.items) == 0, 'and no items', coloured(P.items) .. ' coloured')
+  check(app.current_toast():find('track') ~= nil, 'the status line names tracks',
+        tostring(app.current_toast()))
 
+  reset()
+  app.st.active_kind = 'item'
+  app.apply_all()
+  check(coloured(P.items) > 0, 'Apply now on Items colours items')
+  check(coloured(P.tracks) == 0, 'and no tracks', coloured(P.tracks) .. ' coloured')
+
+  -- Selection: both a track and an item selected; the tab decides
+  reset(); sel_none()
+  P.tracks[1].sel, P.items[1].sel = true, true
+  app.st.active_kind = 'track'
   app.apply_selection()
-  check(P.tracks[1].color == 0, 'the left-over track selection is not coloured')
-  check(app.current_toast():find('item') ~= nil,
-        'and the status line names what it used', tostring(app.current_toast()))
+  check(P.tracks[1].color ~= 0, 'Selection on Tracks colours the selected track')
+  check(P.items[1].color == 0, 'and not the selected item')
 
-  -- same selection, context says the track panel instead
-  app.clear_colors('all')
-  P.set_cursor_context(0)
+  reset()
+  app.st.active_kind = 'item'
   app.apply_selection()
-  check(P.tracks[1].color ~= 0, 'with the focus on the panel the track IS coloured')
+  check(P.items[1].color ~= 0, 'Selection on Items colours the selected item')
+  check(P.tracks[1].color == 0, 'and not the selected track')
+  sel_none()
 
-  for _, t in ipairs(P.tracks) do t.sel = false end
-  for _, i in ipairs(P.items)  do i.sel = false end
-  P.set_cursor_context(nil)
+  -- Clear
+  app.st.active_kind = 'track'; app.apply_all()
+  app.st.active_kind = 'item';  app.apply_all()
+  local ntr = coloured(P.tracks)
   app.clear_colors('all')
+  check(coloured(P.items) == 0, 'Clear on Items clears items')
+  check(coloured(P.tracks) == ntr, 'and leaves track colours alone')
+
+  -- FI belongs to the track rule: the Tracks tab writes and clears those items
+  app.st.active_kind = 'item'; app.clear_colors('all')
+  local fi = P.item('fi_probe', { track = P.tracks[1] })      -- Kick In, FI rule
+  app.st.active_kind = 'track'
+  app.apply_all()
+  check(colors.from_native(fi.color) ~= nil, 'Apply now on Tracks colours FI items')
+  check(app.current_toast():find('1 item') ~= nil, 'and counts them as items',
+        tostring(app.current_toast()))
+  check(P.items[1].color == 0, 'but not an item without FI')
+  app.clear_colors('matched')
+  check(fi.color == 0, 'Clear on Tracks releases the FI item too')
+  table.remove(P.items)
+  app.st.active_kind = 'item'
+
+  -- Apply now takes back hand-picked colours for this tab only
+  local before_all  = config.override_rev()
+  local before_item = config.override_rev('item')
+  local before_tr   = config.override_rev('track')
+  app.apply_all()
+  check(config.override_rev('item') ~= before_item, 'Apply now on Items retakes items')
+  check(config.override_rev('track') == before_tr, 'but not tracks')
+  check(config.override_rev() == before_all, 'nor everything')
+
+  reset()
+  app.st.active_kind = 'track'
 end
 
 do -- clearing the selection touches the selection and nothing else
@@ -336,7 +360,7 @@ do -- and says so plainly when there is no selection at all
   for _, t in ipairs(P.tracks) do t.sel = false end
   for _, i in ipairs(P.items) do i.sel = false end
   app.clear_colors('selected')
-  check(app.current_toast() == 'Nothing is selected.',
+  check(app.current_toast() == 'No track is selected.',
         'an empty selection is reported as empty, not as "nothing to clear"',
         tostring(app.current_toast()))
 end

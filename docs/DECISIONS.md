@@ -135,6 +135,32 @@ track" filter; a saved rule still using it is **disabled** on load rather than
 silently losing the filter, because a master rule with an empty pattern would
 otherwise become a rule matching *every* object.
 
+## Clearing a marker colour without the 7.62 API
+
+`SetProjectMarker4` reads colour 0 as "leave unchanged", which was taken to
+mean that REAPER before 7.62 cannot clear a marker colour at all. It can: a
+colour without the `0x1000000` bit is stored but drawn as the default, and
+REAPER's own *Set marker near cursor to default color* clears exactly that way.
+So without `SetRegionOrMarkerInfo_Value` the clear writes the current colour
+with the bit dropped (any non-zero value for black, whose RGB part is 0).
+
+Rejected:
+
+* **The native actions**, driven by moving the edit cursor. Measured: the region
+  one did nothing with the cursor inside the region; the marker one cleared only
+  the first of two markers at one position, and reached one half a second away.
+* **Delete and re-add** with `AddProjectMarker2(color = 0)`: a new GUID, and the
+  hidden flag (7.36+) is lost.
+
+7.62+ keeps writing `I_CUSTOMCOLOR = 0`. That is what a never-coloured marker
+holds, so a ruler lane's colour certainly shows through; a value without the
+bit was not tested against lane colours.
+
+The same value exposed a reading bug. `from_native` took any non-zero value for
+a colour, so a marker cleared by REAPER's action or by SWS's "None" read as
+coloured, and a rule wanting that colour saw it as already right and wrote
+nothing. It now requires the enable bit, for every object type.
+
 ## The preview is the plan
 
 `apply.plan()` is pure: it reads entry tables and writes nothing. The GUI preview
@@ -689,54 +715,40 @@ because the loop records "we wrote nothing" rather than "we wrote default", so
 there is no baseline to compare a later manual change against. Apply Now
 overrules in both cases.
 
-## "The selection" is decided by focus, not by counting
+## The window's buttons act on the open tab
 
-A track selection and an item selection are independent in REAPER and can both
-be live at once. Select a track, then click three items, and the track is still
-selected -- it is a remainder, not an instruction. `Selection` and `Clear
-selected objects` used to honour both, so the left-over track got recoloured.
+Apply now, Selection and Clear change only the open tab's object type; the
+Icons tab means icons. The preview already followed the tab, so a button that
+wrote every kind did more than the window showed. The actions have no tab and
+still cover everything.
 
-REAPER resolves this for its own `...depending on focus` actions with the cursor
-context, and `targets.selection_focus` does the same. Inventing a different rule
-would make this tool behave unlike everything around it.
+**The whole project is still planned, and the ops are filtered.** An item's
+colour can come from its track (FI, folder inheritance), so narrowing the
+enumeration would change the colours. An item coloured through a track rule's
+FI belongs to both tabs: the Tracks tab writes and clears it because the track
+rule put it there, the Items tab because it is an item. Selection on Tracks
+does not reach it -- a selection enumerates selected items, not a selected
+track's items.
 
-**Measured, not assumed** (`MXM_AutoColor_FocusProbe.lua`):
+**Apply now's override reset is per tab.** It used to tell the background loop
+to forget every hand-picked colour; from one tab that would let the loop repaint
+the others' objects. Each kind has its own ExtState counter
+(`override_rev_<kind>`), plus the unscoped one for `ApplyAll`. Separate keys
+rather than one counter carrying the kind, so two bumps between ticks cannot
+mask each other.
 
-* `GetCursorContext()` is **useless from a script**. It reported `-1` (unknown)
-  on every run, because the running action is not the arrange view.
-  `GetCursorContext2(true)` -- "last valid" -- is the one that works, and it
-  tracked clicks correctly across track panels and items.
-* Running an action does not clear it, so reading it from a button in the GUI
-  is sound.
+**The tab replaced the cursor context.** With a track and items both selected,
+Selection used to pick whichever the user clicked last, the way REAPER's
+"...depending on focus" actions do. `GetCursorContext()` was useless from a
+script (always -1); `GetCursorContext2(true)` worked but went stale, so the
+selection counts had to be checked first. The open tab answers the question
+outright, and the focus code went with it.
 
-**The counts are checked before the context, and the order matters.** The
-context goes stale: the probe caught a run reporting `items` with zero items
-selected. Consulting the context first would have coloured nothing at all.
+### Regions and markers
 
-An envelope context, or a build with no `GetCursorContext2`, decides nothing and
-both selections are honoured -- the behaviour from before the context was
-consulted. Guessing is worse than doing as you are told.
-
-When the items win, tracks are still **enumerated** and merely flagged
-`context`: folder inheritance and the track->item cascade need to see them.
-Dropping them would change the colours the items get.
-
-The status line names which it used (`Coloured 3 of 3 selected items.`), so a
-wrong guess is visible immediately rather than discovered later.
-
-### Regions and markers are on their own axis
-
-They were left out of every selection action, on the mistaken belief that
-REAPER exposes no selection state for them. It does: `B_UISEL` ("selected in
-arrange view") on `GetRegionOrMarkerInfo_Value`. There is no `IsMarkerSelected`
-and no `CountSelectedMarkers`, which is what made it look absent -- found by
-reading the API table out of the REAPER binary, not from a guess.
-
-They are **always honoured when selected**, never arbitrated. The cursor
-context has no value for markers (0/1/2 are track panels, items, envelopes), so
-a leftover marker selection genuinely cannot be told from a deliberate one. The
-status line falls back to the neutral "objects" whenever a marker selection
-joins a track or item one, rather than claiming a count it cannot stand behind.
+Selection state is `B_UISEL` on `GetRegionOrMarkerInfo_Value`. There is no
+`IsMarkerSelected` and no `CountSelectedMarkers`, which made it look absent --
+found by reading the API table out of the REAPER binary, not from a guess.
 
 Unselected markers are enumerated and flagged `context`, not skipped -- the same
 guarantee tracks get. A gradient grouped into runs needs its neighbours, so
@@ -745,7 +757,7 @@ Apply All gives it.
 
 A build without the modern marker API cannot report selection, and there every
 marker becomes context. Colouring all of them would be worse than colouring
-none, and that build cannot clear marker colours anyway.
+none; the window says REAPER 7.62 is needed instead of "nothing is selected".
 
 **A marker's identity is its GUID, not its position.** `EnumProjectMarkers3`
 hands back no GUID, so the cache key was `index:position` — which made nudging a

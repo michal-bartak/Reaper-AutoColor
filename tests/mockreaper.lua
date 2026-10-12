@@ -2,7 +2,7 @@
      Models the awkward bits faithfully: P_NAME returns false on the master,
      items carry no name (only their active take does), I_CUSTOMCOLOR needs the
      0x1000000 bit to count, SetProjectMarker4 treats colour 0 as
-     "leave unchanged" so it cannot clear, and ValidatePtr2 reports a deleted
+     "leave unchanged", and ValidatePtr2 reports a deleted
      object as gone rather than crashing the way the real one would not.
 
      Two clocks, because they answer different questions. `tick_cost` advances

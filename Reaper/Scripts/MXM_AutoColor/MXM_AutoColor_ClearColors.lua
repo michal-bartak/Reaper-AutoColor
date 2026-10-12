@@ -45,18 +45,6 @@ if #ops == 0 then
   return
 end
 
-if not targets.can_clear_markers() then
-  local n = 0
-  for _, op in ipairs(ops) do
-    if op.entry.kind == 'region' or op.entry.kind == 'marker' then n = n + 1 end
-  end
-  if n > 0 then
-    entry.msg('This REAPER build cannot clear marker/region colours ' ..
-              '(SetProjectMarker4 treats colour 0 as "leave unchanged").\n\n' ..
-              n .. ' marker(s)/region(s) will be skipped; tracks and items are fine.')
-  end
-end
-
 local written, failures = apply.commit(ops, 'Clear colours set by name')
 entry.summary('Clear colours', {
   scanned = #entries, matched = #ops, written = written,

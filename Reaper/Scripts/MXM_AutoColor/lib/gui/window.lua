@@ -441,29 +441,26 @@ local function clear_popup()
     return
   end
 
-  if ImGui.MenuItem(ctx, 'Clear colours the rules match') then
+  local noun = rulesmod.OBJECT_NOUN[app.st.active_kind] or 'object'
+
+  if ImGui.MenuItem(ctx, 'Clear ' .. noun .. ' colours the rules match') then
     app.clear_colors('matched')
   end
   if ImGui.IsItemHovered(ctx) then
-    ImGui.SetTooltip(ctx, 'Resets only objects a rule currently claims.')
+    ImGui.SetTooltip(ctx, 'Resets only ' .. noun .. 's a rule currently claims.')
   end
 
-  if ImGui.MenuItem(ctx, 'Clear selected objects') then
+  if ImGui.MenuItem(ctx, 'Clear colours on selected ' .. noun .. 's') then
     app.clear_colors('selected')
   end
   if ImGui.IsItemHovered(ctx) then
-    ImGui.SetTooltip(ctx, 'Resets what is selected to the theme default,\n' ..
-                          'whether or not a rule matches it.\n\n' ..
-                          'Follows the same focus rule as Selection: with both\n' ..
-                          'a track and items selected, whichever you clicked\n' ..
-                          'last wins. Selected regions and markers are always\n' ..
-                          'included -- there is no focus value to weigh them\n' ..
-                          'against.')
+    ImGui.SetTooltip(ctx, 'Resets the selected ' .. noun .. 's to the theme default,\n' ..
+                          'whether or not a rule matches them.')
   end
 
-  if ImGui.MenuItem(ctx, 'Clear EVERY custom colour in the project...') then
+  if ImGui.MenuItem(ctx, 'Clear EVERY ' .. noun .. ' colour in the project...') then
     local ans = reaper.ShowMessageBox(
-      'Reset every custom colour in this project to the theme default?\n\n' ..
+      'Reset every ' .. noun .. ' colour in this project to the theme default?\n\n' ..
       'This includes colours this tool never set. Undo (Cmd+Z) will put ' ..
       'them back.',
       'AutoColor', 4)
@@ -530,23 +527,15 @@ local function action_bar(FS)
   ImGui.TextColored(ctx, rgba(COL_DIM), '|')
   ImGui.SameLine(ctx)
 
+  local what  = app.st.active_kind == 'icon' and 'icons' or 'colours'
+  local onoun = rulesmod.OBJECT_NOUN[app.st.active_kind] or 'object'
+
   if theme.button('Apply now', FS * 7) then app.apply_all() end
-  if ImGui.IsItemHovered(ctx) then
-    ImGui.SetTooltip(ctx, 'Colour the whole project. One undo point.\n' ..
-                          'Also tells background auto-colouring to stop treating\n' ..
-                          'hand-picked colours as untouchable.')
-  end
+  ImGui.SetItemTooltip(ctx, 'Apply ' .. what .. ' to all ' .. onoun .. 's.')
 
   ImGui.SameLine(ctx)
   if theme.button('Selection', FS * 6) then app.apply_selection() end
-  if ImGui.IsItemHovered(ctx) then
-    ImGui.SetTooltip(ctx, 'Colour only what is selected.\n\n' ..
-                          'When a track AND some items are selected, whichever\n' ..
-                          'you clicked last wins -- the same rule REAPER uses\n' ..
-                          'for its own "depending on focus" actions. The status\n' ..
-                          'line says which it used.\n\n' ..
-                          'Selected regions and markers are always included.')
-  end
+  ImGui.SetItemTooltip(ctx, 'Apply ' .. what .. ' to selected ' .. onoun .. 's.')
 
   ImGui.SameLine(ctx)
   if theme.button('Clear...', FS * 5) then ImGui.OpenPopup(ctx, 'clearmenu') end

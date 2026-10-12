@@ -73,9 +73,9 @@ Reordering can be achieved also by dragging the handle at the left end of the ro
 |---|---|
 | **+ *type* rule** | Adds a rule at the bottom of the open tab, for example **+ track rule** on the Tracks tab. A new rule has an empty pattern and no filter, so it matches every object on its tab that no earlier rule matches. |
 | **Undo** | Reverts the last change to the rules. |
-| **Apply now** | Applies all rules to the whole project. See [Applying colours and icons](/Reaper-AutoColor/usage/applying/). |
-| **Selection** | Applies the rules to the selected objects only. See [Applying colours and icons](/Reaper-AutoColor/usage/applying/). |
-| **Clear...** | Removes colours, or on the Icons tab track icons. See [Clearing colours](/Reaper-AutoColor/usage/clearing/). |
+| **Apply now** | Applies the open tab's rules to the whole project. See [Applying colours and icons](/Reaper-AutoColor/usage/applying/). |
+| **Selection** | Applies the open tab's rules to the selected objects of that type only. See [Applying colours and icons](/Reaper-AutoColor/usage/applying/). |
+| **Clear...** | Removes the colours of the open tab's object type, or on the Icons tab track icons. See [Clearing colours](/Reaper-AutoColor/usage/clearing/). |
 | **Auto: off** / **Auto: on** | Shows whether auto-apply is on, and switches it on or off. When auto-apply is on, AutoColor applies the rules automatically as objects are added or renamed. See [Auto-apply](/Reaper-AutoColor/usage/auto-apply/). |
 | **Options** | Opens the options: folder colours, resetting the colour of objects that no rule matches, starting auto-apply with REAPER, auto-apply timing, text size, and the config file. See [Options](/Reaper-AutoColor/configuration/). |
 | **ⓘ** | Shows the installed version, links to the source code and this documentation, the author, and the licence. |
@@ -117,7 +117,7 @@ Click an object's name to find it in the project. A track is selected and scroll
 
 ## The status line
 
-The line at the bottom of the window shows the result of the last action for a few seconds. For example, it shows how many objects **Apply now** coloured, `Already up to date.` when nothing needed to change, `Nothing is selected.` when **Selection** had nothing to work on, or an error if the rules could not be saved.
+The line at the bottom of the window shows the result of the last action for a few seconds. For example, it shows how many objects **Apply now** coloured, `Already up to date.` when nothing needed to change, `No track is selected.` when **Selection** had nothing to work on, or an error if the rules could not be saved.
 
 ## Warnings
 

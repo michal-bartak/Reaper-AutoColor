@@ -83,8 +83,8 @@ There are no rules for takes. When you record, REAPER names each take after the 
 
 Editing a rule does not change the project. AutoColor writes the colours into the project when the rules are applied:
 
-- **Apply now** colours every item in the project. One undo reverts the whole change.
-- **Selection** colours only the selected items.
+- **Apply now** on the **Items** tab colours every item in the project. One undo reverts the whole change.
+- **Selection** on the **Items** tab colours only the selected items.
 - While [auto-apply](/Reaper-AutoColor/usage/auto-apply/) is running, a new item is coloured as soon as you stop editing. A renamed item is coloured within a few seconds; see [How quickly changes are applied](/Reaper-AutoColor/usage/auto-apply/#how-quickly-changes-are-applied).
 
 AutoColor does not remove colours unless you ask it to. To remove colours, use [Clear](/Reaper-AutoColor/usage/clearing/), or the reset described above.

@@ -242,12 +242,22 @@ The full API reference ships locally with the extension:
   dependent — RGB on macOS, BGR on Windows — so **persist plain `0xRRGGBB`** and
   convert only at the API boundary.
 * The `|0x1000000` "enabled" bit is required on `I_CUSTOMCOLOR` for tracks,
-  items and takes. Without it the colour is *stored but not used*. Setting 0
-  clears.
+  items, takes, markers and regions. Without it the colour is *stored but not
+  used*. Setting 0 clears.
 * Markers/regions: `EnumProjectMarkers3` to read, `SetProjectMarker4` to write.
-  `SetProjectMarker4` treats `color = 0` as **leave unchanged**, so it cannot
-  clear — clearing needs `SetRegionOrMarkerInfo_Value` (REAPER 7.62+), guarded
-  with `APIExists`.
+  `SetProjectMarker4` treats `color = 0` as **leave unchanged**, but a non-zero
+  colour without the enable bit is drawn as the default — `I_DISPLAYEDCOLOR`
+  equals a never-coloured marker's. REAPER's own *Markers: Set marker near
+  cursor to default color* (41897) clears that way, `0x01FF00AA` → `0x00FF00AA`,
+  and the `.RPP` keeps the value. SWS's "None" writes the same kind of value
+  (`Color/Autocolor.cpp`). The 7.62 `SetRegionOrMarkerInfo_Value` clears to a
+  true 0. Measured on 7.80 with a probe, 2026-10-12; the action is absent from
+  the 7.x changelog, so it predates 7.0.
+* Marker/region **selection** is exposed only as `B_UISEL`, in the family
+  REAPER 7.62 added (`GetRegionOrMarker`, `…Info_Value`, `GetSetRegionOrMarkerInfo_String`).
+  The changelog has nothing for it from 7.03 to 7.61. The one older route is
+  reading the Region/Marker Manager's list through js_ReaScriptAPI while that
+  window is open, which is what Chroma Coloring Tool does.
 * `GetSetMediaTrackInfo_String(tr, 'P_NAME', …)` returns **false** on the master
   track. Media items have no `P_NAME` at all; match the active take.
 * **`P_ICON`** takes a path relative to `Data/track_icons`, subfolders

@@ -30,29 +30,39 @@ To remove colours, use one of these:
 <figcaption>Apply now and Selection, on the action bar</figcaption>
 </figure>
 
+### The buttons act on the open tab
+
+**Apply now** and **Selection** apply only the rules of the tab that is open, and change only objects of that tab's type. For example, with the **Items** tab open, they colour items, and tracks, regions and markers keep their colours. With the **Icons** tab open, they set track icons and change no colours.
+
+To apply the rules of every tab at once, run the action `MXM_AutoColor_ApplyAll.lua`, described in [From the Action List](#from-the-action-list), or switch on [auto-apply](/Reaper-AutoColor/usage/auto-apply/).
+
+An item can receive its colour from a track rule with the **FI** (force item colour) switch on. **Apply now** on the **Tracks** tab writes that item colour too, because it comes from a track rule. **Selection** on the **Tracks** tab colours the selected tracks only. See [Items and their track's colour](/Reaper-AutoColor/usage/items/#items-and-their-tracks-colour).
+
 ### Apply now
 
-**Apply now** applies the rules to the whole project: every track, item, region and marker, and every track icon. All changes go into **one undo point**, so one undo reverts the whole apply.
+**Apply now** applies the rules of the open tab to every object of that type in the project. For example, on the **Tracks** tab it colours every track. All changes go into **one undo point**, so one undo reverts the whole apply.
 
-If auto-apply is running, it does not change colours and icons that you set by hand. **Apply now** does change them: it replaces them with the colours and icons from the matching rules. See [Auto-apply](/Reaper-AutoColor/usage/auto-apply/) for details.
+If auto-apply is running, it does not change colours and icons that you set by hand. **Apply now** does change them, for objects of the open tab's type: it replaces them with the colours and icons from the matching rules. See [Auto-apply](/Reaper-AutoColor/usage/auto-apply/) for details.
 
-The status line reports the result, for example `Coloured 12 objects, set 3 icons.`, or `No rule matched anything.`
+The status line reports the result, for example `Coloured 12 tracks.`, `Set 3 icons.`, or `No rule matched anything.`
 
 ### Selection
 
-**Selection** applies the rules to the selected tracks, items, regions and markers only. Everything else in the project stays unchanged.
+**Selection** applies the rules of the open tab to the selected objects of that type only. Everything else in the project stays unchanged.
+
+| Open tab | What **Selection** changes |
+|---|---|
+| **Tracks** | The colours of the selected tracks. |
+| **Items** | The colours of the selected items. |
+| **Regions** | The colours of the selected regions. |
+| **Markers** | The colours of the selected markers. |
+| **Icons** | The icons of the selected tracks. |
+
+The open tab also decides which selection is used when REAPER has tracks and items selected at the same time. For example, you select a track and then click some items, and the track stays selected. **Selection** on the **Tracks** tab then colours the track, and **Selection** on the **Items** tab colours the items.
 
 A selected track gets the same colour that **Apply now** would give it. Unselected tracks still count when AutoColor works out folder colours and gradient shades, but their own colours are not changed.
 
-REAPER can have tracks and items selected at the same time. For example, you select a track, then click some items, and the track stays selected. In that case **Selection** colours only one of the two selections: the one you clicked last. REAPER's own actions whose names end in "depending on focus" decide the same way.
-
-- If you clicked an **item** last, the selected items are coloured and the tracks are left unchanged.
-- If you clicked a **track** last, the selected tracks are coloured and the items are left unchanged.
-- If REAPER cannot tell which you clicked last, for example after you clicked an envelope, both are coloured.
-
-The status line names which selection was used, for example `Coloured 4 of 4 selected items.`
-
-Selected regions and markers are always included, whichever selection was used for tracks and items.
+The status line reports the result, for example `Coloured 4 of 4 selected items.`, or `No item is selected.`
 
 ## From the Action List
 
@@ -60,23 +70,23 @@ Selected regions and markers are always included, whichever selection was used f
 
 | Action | What it applies the rules to |
 |---|---|
-| `MXM_AutoColor_ApplyAll.lua` | The whole project, exactly like **Apply now**. |
+| `MXM_AutoColor_ApplyAll.lua` | The whole project: the rules of every tab. |
 | `MXM_AutoColor_ApplySelection.lua` | The selected tracks and items. |
 
 The actions report their result in the REAPER console. They show a message box when something needs attention, for example when no rule matches anything or a colour could not be written.
 
-:::note[The action and the button differ]
-`MXM_AutoColor_ApplySelection.lua` differs from the **Selection** button in two ways:
+:::note[The actions and the buttons differ]
+The actions do not depend on a tab:
 
-- It never changes regions or markers. The **Selection** button includes any that are selected.
-- It colours both the selected tracks and the selected items. It does not choose between them by which you clicked last.
+- `MXM_AutoColor_ApplyAll.lua` applies the rules of every tab. **Apply now** applies the rules of the open tab only.
+- `MXM_AutoColor_ApplySelection.lua` colours the selected tracks and the selected items together. It never changes regions or markers.
 :::
 
 ## When edited rules take effect
 
 Editing a rule in the window does **not** recolour the project. The window shows a preview of what the rules would do, but the project keeps its current colours.
 
-- To apply the edited rules immediately, press **Apply now**.
+- To apply the edited rules immediately, press **Apply now** on the tab whose rules you edited.
 - If auto-apply is running, it applies the edited rules at the next change to the project, such as a track being added or renamed. It then applies them to the whole project at once, not only to the object that changed.
 
 ## Limitations

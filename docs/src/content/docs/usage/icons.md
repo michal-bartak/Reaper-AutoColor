@@ -79,8 +79,8 @@ Rules on the **Tracks** tab have a **Children** setting of their own, which work
 
 Editing a rule does not change the project. AutoColor sets the icons when the rules are applied, together with the colours:
 
-- **Apply now** sets the icon of every track in the project. One undo reverts the whole change.
-- **Selection** sets the icons of the selected tracks only.
+- **Apply now** on the **Icons** tab sets the icon of every track in the project. One undo reverts the whole change.
+- **Selection** on the **Icons** tab sets the icons of the selected tracks only.
 - While [auto-apply](/Reaper-AutoColor/usage/auto-apply/) is running, a track gets its icon as soon as it is added or renamed.
 
 A track that no icon rule matches keeps the icon it already has. To remove icons once, use the **Clear…** menu on the **Icons** tab; see [Clearing track icons](/Reaper-AutoColor/usage/clearing/#clearing-track-icons). To remove the icon from such tracks every time the rules are applied, turn on **Options → Scope → Reset to the default colour when no rule matches → Icons**; see [Reset to the default colour when no rule matches](/Reaper-AutoColor/usage/clearing/#reset-to-the-default-colour-when-no-rule-matches).

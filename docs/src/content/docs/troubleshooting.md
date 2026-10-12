@@ -69,7 +69,7 @@ The rule's regular expression takes too long to test against some names, so Auto
 
 You coloured a track or item by hand. Auto-apply left your colour in place, but **Apply now** replaced it with the rule's colour.
 
-Both are intended. Auto-apply keeps colours and icons that you set by hand, while **Apply now** applies the rules to every object. [Colours and icons set by hand](/Reaper-AutoColor/usage/auto-apply/#colours-and-icons-set-by-hand) describes both behaviours.
+Both are intended. Auto-apply keeps colours and icons that you set by hand, while **Apply now** applies the open tab's rules to every object of that type. [Colours and icons set by hand](/Reaper-AutoColor/usage/auto-apply/#colours-and-icons-set-by-hand) describes both behaviours.
 
 To keep a colour set by hand permanently, make sure that no rule matches the object, and that **Reset to the default colour when no rule matches** is off for its object type in [Options](/Reaper-AutoColor/configuration/#scope).
 
@@ -95,12 +95,6 @@ The AutoColor window and auto-apply load the scripts when they start. They keep 
 1. Stop auto-apply and start it again.
 
 Actions that run once, such as `MXM_AutoColor_ApplyAll.lua`, use the new version the next time you run them.
-
-## Marker and region colours will not clear
-
-AutoColor should reset markers or regions to the default colour, but they keep their colours. An AutoColor action run from the Action List, such as `MXM_AutoColor_ApplyAll.lua`, shows a message that some writes failed, with the reason *this REAPER cannot clear marker/region colours*.
-
-REAPER versions older than 7.62 cannot clear marker and region colours. Update REAPER to 7.62 or later. See [REAPER versions before 7.62](/Reaper-AutoColor/requirements/#reaper-versions-before-762).
 
 ## The master track is never coloured
 

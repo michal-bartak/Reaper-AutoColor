@@ -38,8 +38,8 @@ A region gradient runs from left to right along the timeline. By default, one gr
 
 Editing a rule does not change the project. AutoColor writes the colours into the project when the rules are applied:
 
-- **Apply now** colours every region in the project. One undo reverts the whole change.
-- **Selection** colours only the selected regions.
+- **Apply now** on the **Regions** tab colours every region in the project. One undo reverts the whole change.
+- **Selection** on the **Regions** tab colours only the selected regions.
 - While [auto-apply](/Reaper-AutoColor/usage/auto-apply/) is running, a new region is coloured as soon as you stop editing. A renamed region is coloured within a few seconds; see [How quickly changes are applied](/Reaper-AutoColor/usage/auto-apply/#how-quickly-changes-are-applied).
 
 AutoColor does not remove colours unless you ask it to. To remove colours, use [Clear](/Reaper-AutoColor/usage/clearing/), or the option [Reset to the default colour when no rule matches](/Reaper-AutoColor/usage/clearing/#reset-to-the-default-colour-when-no-rule-matches).
@@ -50,4 +50,4 @@ While auto-apply is running, a colour that you set by hand stays until you renam
 
 ## Limitations
 
-On REAPER older than 7.62, **Selection** leaves regions unchanged, and region colours cannot be removed. See [REAPER versions before 7.62](/Reaper-AutoColor/requirements/#reaper-versions-before-762).
+On REAPER older than 7.62, **Selection** leaves regions unchanged. See [REAPER versions before 7.62](/Reaper-AutoColor/requirements/#reaper-versions-before-762).

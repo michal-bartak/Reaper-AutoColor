@@ -69,7 +69,7 @@ While ReaPack adds only two scrips to Actions list (marked below with an icon) t
 |---|---|---|
 | <img class="tb-icon" src="/Reaper-AutoColor/toolbar-autocolor-gui.svg" alt="Window toolbar icon"> | `MXM_AutoColor_GUI.lua` | Opens the configuration window. |
 | <img class="tb-icon" src="/Reaper-AutoColor/toolbar-autocolor.svg" alt="AutoToggle toolbar icon"> | `MXM_AutoColor_AutoToggle.lua` | Switches auto-apply on and off. |
-| | `MXM_AutoColor_ApplyAll.lua` | Colours the whole project according to the rules, like **Apply now**. |
+| | `MXM_AutoColor_ApplyAll.lua` | Applies the rules of every tab to the whole project. |
 | | `MXM_AutoColor_ApplySelection.lua` | Colours the selected tracks and items according to the rules. |
 | | `MXM_AutoColor_ClearColors.lua` | Removes colours. See [Clearing colours](/Reaper-AutoColor/usage/clearing/#from-the-action-list). |
 | | `MXM_AutoColor_WhyThisColour.lua` | Explains the colour of the selected track or item: which rule decided it, or why no rule did. Changes nothing. |

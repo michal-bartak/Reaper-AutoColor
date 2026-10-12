@@ -69,8 +69,9 @@ The two differ when an item is later moved to another track. [Items and their tr
 
 Editing a rule does not change the project. AutoColor writes the colours into the project when the rules are applied:
 
-- **Apply now** colours every track in the project. One undo reverts the whole change.
-- **Selection** colours only the selected tracks.
+- **Apply now** on the **Tracks** tab colours every track in the project. One undo reverts the whole change.
+- **Selection** on the **Tracks** tab colours only the selected tracks.
+- **Apply now** also colours the items on tracks whose rule has **FI** switched on. **Selection** does not. See [The buttons act on the open tab](/Reaper-AutoColor/usage/applying/#the-buttons-act-on-the-open-tab).
 - While [auto-apply](/Reaper-AutoColor/usage/auto-apply/) is running, a track is coloured as soon as it is added or renamed.
 
 AutoColor does not remove colours unless you ask it to. To remove colours, use [Clear](/Reaper-AutoColor/usage/clearing/), or the option [Reset to the default colour when no rule matches](/Reaper-AutoColor/usage/clearing/#reset-to-the-default-colour-when-no-rule-matches).

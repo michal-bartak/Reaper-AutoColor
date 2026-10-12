@@ -514,10 +514,10 @@ function M.plan_clear(entries, rules, mode, options)
   -- re-resolving here. That matters for items coloured by a track rule's
   -- cascade: no ITEM rule matches them, but the rules did put that colour
   -- there, so releasing them is exactly what the user means.
-  local claimed
+  local claimed, from_track
   if mode == 'matched' then
-    local _, _, desired = M.plan(entries, rules or {}, options or {})
-    claimed = desired
+    local _, _, desired, _, ft = M.plan(entries, rules or {}, options or {})
+    claimed, from_track = desired, ft
   end
 
   local ops = {}
@@ -528,7 +528,8 @@ function M.plan_clear(entries, rules, mode, options)
     if cur ~= nil or masked then            -- nothing to clear on a default colour
       local take = (mode ~= 'matched') or (claimed[i] ~= nil)
       if take then
-        ops[#ops + 1] = { entry = e, rgb = nil, cur = cur, clear = true }
+        ops[#ops + 1] = { entry = e, rgb = nil, cur = cur, clear = true,
+                          from_track = from_track and from_track[i] or nil }
       end
     end
   end
@@ -615,20 +616,66 @@ function M.commit(ops, desc, options)
   return written, failures, i
 end
 
+---------------------------------------------------------------- one tab
+--- Keep only one tab's ops: icon ops for 'icon', otherwise the colour ops on
+--- objects of that type -- plus, for 'track', the items a track rule's FI
+--- colours, since that colour is the track rule's doing. Filtering the plan
+--- rather than the enumeration keeps the colours identical to a whole-project
+--- apply.
+function M.only_kind(ops, kind)
+  local out = {}
+  for _, op in ipairs(ops) do
+    local is_icon = (op.icon ~= nil)
+    local mine = is_icon or op.entry.kind == kind
+                 or (kind == 'track' and op.from_track == true)
+    if (kind == 'icon') == is_icon and mine then
+      out[#out + 1] = op
+    end
+  end
+  return out
+end
+
+--- scanned/matched counted for one tab, in place of the whole plan's.
+local function kind_stats(entries, kind, desired, icon_desired)
+  local is_icon = (kind == 'icon')
+  local want = is_icon and 'track' or kind
+  local per = is_icon and icon_desired or desired
+  local scanned, matched = 0, 0
+  for i, e in ipairs(entries) do
+    if e.kind == want and not e.context then
+      scanned = scanned + 1
+      if per[i] ~= nil then matched = matched + 1 end
+    end
+  end
+  return { scanned = scanned,
+           matched = is_icon and 0 or matched,
+           icon_matched = is_icon and matched or 0 }
+end
+
 --------------------------------------------------------------- convenience
 --- Enumerate, plan and commit in one go.
 -- @param scope { selected_only=bool, want_tracks=bool, want_items=bool,
---               want_markers=bool }
+--               want_markers=bool, kind=string (write only this tab's) }
 function M.run(proj, rules, options, scope, desc)
   scope = scope or {}
   local entries = targets.all(proj, scope)
-  local ops, stats = M.plan(entries, rules, options)
+  local ops, stats, desired, _, _, _, _, icon = M.plan(entries, rules, options)
+  if scope.kind then
+    ops   = M.only_kind(ops, scope.kind)
+    stats = kind_stats(entries, scope.kind, desired, icon.desired)
+  end
   local written, failures = M.commit(ops, desc, options)
   stats.written = written
   stats.failures = failures
-  local n = 0
-  for _, op in ipairs(ops) do if op.icon ~= nil and op.done then n = n + 1 end end
+  local n, ni = 0, 0
+  for _, op in ipairs(ops) do
+    if op.done then
+      if op.icon ~= nil then n = n + 1 end
+      if scope.kind == 'track' and op.entry.kind == 'item' then ni = ni + 1 end
+    end
+  end
   stats.icons_written = n
+  stats.items_written = ni           -- FI, when only the Tracks tab was applied
   return stats
 end
 

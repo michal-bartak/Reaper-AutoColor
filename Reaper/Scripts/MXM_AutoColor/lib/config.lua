@@ -391,15 +391,22 @@ end
 --- Ask the background loop to forget which objects the user recoloured by hand.
 --- Apply Now means "the rules decide again", and the loop lives in a separate
 --- Lua state, so this ExtState counter is the only way to reach it.
-function M.bump_override_rev()
-  if not in_reaper() then return end
-  local n = tonumber(reaper.GetExtState(M.EXT_SECTION, 'override_rev')) or 0
-  reaper.SetExtState(M.EXT_SECTION, 'override_rev', tostring(n + 1), false)
+--- `kind` limits it to one tab ('track' ... 'icon'); nil means every kind.
+--- One counter per scope, so two bumps between loop ticks cannot mask each other.
+local function override_key(kind)
+  return kind and ('override_rev_' .. kind) or 'override_rev'
 end
 
-function M.override_rev()
+function M.bump_override_rev(kind)
+  if not in_reaper() then return end
+  local key = override_key(kind)
+  local n = tonumber(reaper.GetExtState(M.EXT_SECTION, key)) or 0
+  reaper.SetExtState(M.EXT_SECTION, key, tostring(n + 1), false)
+end
+
+function M.override_rev(kind)
   if not in_reaper() then return '0' end
-  local v = reaper.GetExtState(M.EXT_SECTION, 'override_rev')
+  local v = reaper.GetExtState(M.EXT_SECTION, override_key(kind))
   return (v == nil or v == '') and '0' or v
 end
 

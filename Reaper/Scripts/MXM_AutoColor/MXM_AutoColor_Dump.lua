@@ -49,8 +49,8 @@ end
 
 reaper.ClearConsole()
 w('=== AutoColor target dump ===')
-w('REAPER %s   marker colours clearable: %s',
-  reaper.GetAppVersion(), tostring(targets.can_clear_markers()))
+w('REAPER %s   marker selection readable: %s',
+  reaper.GetAppVersion(), tostring(reaper.APIExists('GetRegionOrMarker')))
 
 local ok, err = pcall(function()
   local tracks = targets.tracks(0, {})

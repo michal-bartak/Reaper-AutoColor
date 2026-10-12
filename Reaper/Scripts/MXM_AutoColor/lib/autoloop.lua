@@ -78,7 +78,7 @@ M.state = S
 local function note_and_check_override(e)
   local c = S.cache[e.guid]
   if not c then
-    c = { name = e.name, applied = nil, override = false }
+    c = { kind = e.kind, name = e.name, applied = nil, override = false }
     S.cache[e.guid] = c
     return false
   end
@@ -136,12 +136,16 @@ end
 --- `applied` has to go too: it is the value the override test compares against,
 --- so leaving it in place would make the very next sweep look at the user's
 --- colour, see it differs, and immediately set the flag again.
-function M.clear_overrides()
+--- @param kind  one tab's objects ('track' ... 'marker', or 'icon'); nil for all
+function M.clear_overrides(kind)
   for _, c in pairs(S.cache) do
-    c.override, c.icon_override = false, false
-    c.applied,  c.icon          = nil, nil
+    if kind == nil or kind == c.kind then c.override, c.applied = false, nil end
+    if kind == nil or kind == 'icon' then c.icon_override, c.icon = false, nil end
   end
 end
+
+-- false stands for "every kind": a nil cannot be a list element or a table key.
+local OVERRIDE_SCOPES = { false, 'track', 'item', 'region', 'marker', 'icon' }
 
 --- Drop cache entries for objects that are no longer in the project. Called
 --- only from the cold sweep, the one pass that sees every object -- anywhere
@@ -407,13 +411,20 @@ function M.tick()
     end
   end
 
-  -- An Apply Now, from the window or the action, means "rules decide again".
-  local orev = config.override_rev()
-  if S.override_rev == nil then
-    S.override_rev = orev
-  elseif orev ~= S.override_rev then
-    S.override_rev = orev
-    M.clear_overrides()
+  -- An Apply Now, from the window or the action, means "rules decide again" --
+  -- everywhere from the action, for one tab's objects from the window.
+  local retaken = false
+  S.override_rev = S.override_rev or {}
+  for _, scope in ipairs(OVERRIDE_SCOPES) do
+    local orev = config.override_rev(scope or nil)
+    local seen = S.override_rev[scope]
+    S.override_rev[scope] = orev
+    if seen ~= nil and seen ~= orev then
+      M.clear_overrides(scope or nil)
+      retaken = true
+    end
+  end
+  if retaken then
     -- The rules decide again, so what this loop WOULD do has changed even
     -- though the project has not. Neither snapshot can stand for "nothing to
     -- do" any more, and the counter must not be allowed to keep us idle: the

@@ -11,6 +11,15 @@ versions follow ReaPack, where a letter suffix (`1.1.0beta2`) marks a pre-releas
 
 ## [Unreleased]
 
+### Changed
+
+- **Apply now, Selection and Clear act on the open tab only**
+
+### Fixed
+
+- **Marker and region colours clear on REAPER before 7.62**
+- **Rule colours reapplied after a reset by REAPER or SWS**
+
 ## [1.1.0beta2] - 2026-10-09
 
 ### Added

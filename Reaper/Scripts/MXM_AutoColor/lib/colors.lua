@@ -43,9 +43,12 @@ function M.to_native(rgb)
 end
 
 --- An I_CUSTOMCOLOR reading -> 0xRRGGBB, or nil when no custom colour is set.
+--- A value without the enable bit is stored but not displayed: REAPER's own
+--- "Set marker near cursor to default color" clears only that bit, and SWS's
+--- "None" writes such a value. Measured on 7.80 (docs/RESEARCH.md).
 function M.from_native(v)
   v = M.norm(v)
-  if v == 0 then return nil end          -- 0 means "no colour", not black
+  if v & ENABLE == 0 then return nil end -- 0 means "no colour", not black
   local r, g, b = reaper.ColorFromNative(v & 0xFFFFFF)
   return M.pack(r, g, b)
 end

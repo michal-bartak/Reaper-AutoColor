@@ -143,6 +143,17 @@ do
   P.bump(); ticks(3)
   check(tcol(t) == RED, 'after Apply Now the rules take the object back',
         tostring(tcol(t)))
+
+  -- the window's Apply now covers one tab: another tab's bump leaves it alone
+  t.color = reaper.ColorToNative(0xFF, 0x00, 0xAA) | 0x1000000
+  P.bump(); ticks(3)
+  config.bump_override_rev('item')
+  P.bump(); ticks(3)
+  check(tcol(t) == PINK, 'Apply now on Items keeps a hand-picked track colour',
+        tostring(tcol(t)))
+  config.bump_override_rev('track')
+  P.bump(); ticks(3)
+  check(tcol(t) == RED, 'Apply now on Tracks takes it back', tostring(tcol(t)))
 end
 
 -- the track -> item cascade must work in the background loop as well, which

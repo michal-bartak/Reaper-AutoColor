@@ -199,6 +199,7 @@ local function preview_by_name(kind)
   return by
 end
 local function applied_by_name()
+  app.st.active_kind = 'track'          -- Apply now acts on the open tab only
   app.apply_all()
   local by = {}
   for _, t in ipairs(P.tracks) do by[t.name] = colors.from_native(t.color) end
@@ -258,6 +259,7 @@ do
                                                    pattern = '.', color = 0x777777 })
   local pv = preview_by_name()
   check(pv['MASTER'] == nil, 'the master never appears in the preview')
+  app.st.active_kind = 'track'
   app.apply_all()
   check(P.master.color == 0, 'even a match-everything rule does not touch the master',
         tostring(P.master.color))

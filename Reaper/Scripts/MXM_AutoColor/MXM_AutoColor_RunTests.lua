@@ -451,6 +451,7 @@ check(CO.to_native(0xFF8000) & CO.ENABLE ~= 0, 'to_native sets the enable bit')
 check(CO.from_native(CO.to_native(0x123456)) == 0x123456, 'native round trip')
 check(CO.from_native(0) == nil, 'from_native 0 means no colour, not black')
 check(CO.from_native(CO.ENABLE) == 0x000000, 'enable bit alone is black')
+check(CO.from_native(0xFF00AA) == nil, 'a colour without the enable bit is not displayed')
 
 -- HSL round trip across a spread of colours
 for _, c in ipairs({ 0x000000, 0xFFFFFF, 0x808080, 0xFF0000, 0x00FF00, 0x0000FF,

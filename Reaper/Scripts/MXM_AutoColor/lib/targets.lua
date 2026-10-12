@@ -20,10 +20,10 @@
 
   Marker/region note: reading uses EnumProjectMarkers3 and writing uses
   SetProjectMarker4. Both are long-stable. The 7.62+ GetRegionOrMarker family is
-  used for three things -- CLEARING a colour (SetProjectMarker4 treats colour 0
-  as "leave unchanged" and so physically cannot clear), reading B_UISEL, and
-  reading a marker's GUID. All of them are guarded by APIExists with a graceful
-  fallback.
+  used for three things -- clearing a colour to 0, reading B_UISEL, and reading
+  a marker's GUID. All of them are guarded by APIExists. Without it, selection
+  is unknowable, and clearing drops the enable bit instead (SetProjectMarker4
+  reads colour 0 as "leave unchanged").
 
   That GUID matters more than it looks. The fallback identity is index+position,
   so nudging a region used to change who it was, which lost the auto-loop's
@@ -97,6 +97,11 @@ end
 
 local floor = math.floor
 
+--- True when this REAPER reports which markers and regions are selected.
+function M.marker_selection_known()
+  return modern_marker_api()
+end
+
 ------------------------------------------------------------------- tracks
 --- Every track, in project order, with folder depth tracked as we go.
 --- ALL tracks are always returned. Under `selected_only` the unselected ones
@@ -106,68 +111,6 @@ local floor = math.floor
 -- @param opts { selected_only = bool }
 -- The master track is deliberately NOT enumerated: REAPER does not honour a
 -- custom colour on it, so colouring it is not something this tool can do.
---- Which selection did the user actually mean?
----
---- A track selection and an item selection can both be live at once -- select
---- a track, then click some items, and the track selection just sits there.
---- REAPER answers this for its own "...depending on focus" actions with the
---- cursor context, so do the same rather than inventing a rule.
----
---- Measured, not assumed (MXM_AutoColor_FocusProbe.lua): GetCursorContext()
---- is useless from a script -- it reported "unknown" (-1) on every single run,
---- because the running action is not the arrange view. GetCursorContext2 with
---- want_last_valid keeps the last real answer and tracked clicks correctly.
----
---- The counts are checked BEFORE the context, and that ordering matters: the
---- context goes stale. The probe caught a run reading "items" with zero items
---- selected, which would otherwise have coloured nothing at all.
----
---- Markers and regions are a separate axis and are always honoured when
---- selected: the cursor context has no value for them (0/1/2 are track panels,
---- items and envelopes), so there is nothing to arbitrate with. A marker
---- selection left over from earlier cannot be told from a deliberate one.
----
---- How many markers/regions are selected. There is no CountSelectedMarkers,
---- so this enumerates; it runs on a button press, never in the auto loop.
-function M.count_selected_markers(proj)
-  if not modern_marker_api() then return 0 end      -- unknowable on old builds
-  local n, i = 0, 0
-  while true do
-    local rv = reaper.EnumProjectMarkers3(proj, i)
-    if rv == 0 then break end
-    local ok, _, _, sel = pcall(marker_extras, proj, i)
-    if ok and sel then n = n + 1 end
-    i = i + 1
-  end
-  return n
-end
-
---- @return 'tracks'|'items'|'both'|nil, n_tracks, n_items, n_markers
-function M.selection_focus(proj)
-  local ntr = reaper.CountSelectedTracks(proj)
-  local nit = reaper.CountSelectedMediaItems(proj)
-  local nmk = M.count_selected_markers(proj)
-
-  if ntr == 0 and nit == 0 then return nil,     ntr, nit, nmk end
-  if nit == 0              then return 'tracks', ntr, nit, nmk end
-  if ntr == 0              then return 'items',  ntr, nit, nmk end
-
-  local c
-  if reaper.APIExists('GetCursorContext2') then
-    c = reaper.GetCursorContext2(true)
-  end
-  if c == 1 then return 'items',  ntr, nit, nmk end
-  if c == 0 then return 'tracks', ntr, nit, nmk end
-
-  -- Envelopes, or no answer at all: honour both, which is what this did before
-  -- the context was consulted. Guessing is worse than doing as you are told.
-  return 'both', ntr, nit, nmk
-end
-
---- @param opts.tracks_as_context  every track is context, so nothing is written
----        to any of them. Used when the cursor context says the item selection
----        is what was meant -- the tracks are still enumerated, because folder
----        inheritance and the track->item cascade need them.
 function M.tracks(proj, opts)
   opts = opts or {}
   local list = {}
@@ -195,9 +138,7 @@ function M.tracks(proj, opts)
       bus = reaper.GetTrackNumSends(tr, -1) > 0,     -- -1: receives
       guid = reaper.GetTrackGUID(tr),
       color = reaper.GetMediaTrackInfo_Value(tr, 'I_CUSTOMCOLOR'),
-      context = opts.selected_only
-                and (opts.tracks_as_context or not reaper.IsTrackSelected(tr))
-                or nil,
+      context = opts.selected_only and not reaper.IsTrackSelected(tr) or nil,
     }
 
     if fd >= 1 then
@@ -291,7 +232,7 @@ function M.markers(proj, opts)
 
   -- A build too old for the modern marker API cannot report selection at all.
   -- Flag everything as context there: colouring the lot would be worse than
-  -- colouring none, and that build cannot clear marker colours either.
+  -- colouring none.
   local sel_known = opts.selected_only and modern_marker_api()
   local blind     = opts.selected_only and not sel_known
 
@@ -347,11 +288,6 @@ function M.counts(proj)
 end
 
 -------------------------------------------------------------------- writes
---- True when this REAPER can clear a marker/region colour back to default.
-function M.can_clear_markers()
-  return modern_marker_api()
-end
-
 --- Write a colour to one entry. Pass rgb = nil to clear back to default.
 --- @return true if the write happened, false plus a reason if it could not.
 function M.set(entry, rgb)
@@ -383,17 +319,19 @@ function M.set(entry, rgb)
 
   elseif kind == 'region' or kind == 'marker' then
     if rgb == nil then
-      -- SetProjectMarker4 reads colour 0 as "leave unchanged", so clearing has
-      -- to go through the newer API.
-      if not modern_marker_api() then
-        return false, 'this REAPER cannot clear marker/region colours'
+      if modern_marker_api() then
+        local ok, err = pcall(function()
+          local mk = reaper.GetRegionOrMarker(0, entry.idx, '')
+          reaper.SetRegionOrMarkerInfo_Value(0, mk, 'I_CUSTOMCOLOR', 0)
+        end)
+        if not ok then return false, tostring(err) end
+        return true
       end
-      local ok, err = pcall(function()
-        local mk = reaper.GetRegionOrMarker(0, entry.idx, '')
-        reaper.SetRegionOrMarkerInfo_Value(0, mk, 'I_CUSTOMCOLOR', 0)
-      end)
-      if not ok then return false, tostring(err) end
-      return true
+      -- SetProjectMarker4 reads 0 as "leave unchanged". Dropping the enable bit
+      -- is what REAPER's own "Set marker near cursor to default color" does;
+      -- black has no RGB left to keep, so any non-zero value stands in.
+      native = colors.norm(entry.color) & 0xFFFFFF
+      if native == 0 then native = 1 end
     end
     reaper.SetProjectMarker4(0, entry.obj, entry.isrgn, entry.pos, entry.rgnend,
                              entry.name, native, 0)

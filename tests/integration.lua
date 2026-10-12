@@ -148,20 +148,40 @@ do
   check(mcolor('Chorus 1') == nil,  'clear reset the region (modern marker API)')
 end
 
---------------------------------- older REAPER: markers cannot be cleared
+--------------------------------- older REAPER: no modern marker API
 do
   local P3 = mock.install{ resource = TMP, no_modern_markers = true,
                            script = NC .. '/MXM_AutoColor_ApplyAll.lua' }
   P3.now = 1000
   P3.track('Sub Bass'); P3.mark('Chorus 1', true, { rgnend = 8.0 })
-  package.loaded['targets'] = nil                     -- re-probe APIExists
-  local targets = require 'targets'
-  check(targets.can_clear_markers() == false, 'older REAPER reports it cannot clear markers')
+  -- re-probe APIExists; apply holds its own reference to targets
+  package.loaded['targets'] = nil; package.loaded['apply'] = nil
+  local function chorus()
+    for _, m in ipairs(P3.marks) do if m.name == 'Chorus 1' then return m.color end end
+  end
   dofile(NC .. '/MXM_AutoColor_ApplyAll.lua')
-  local col
-  for _, m in ipairs(P3.marks) do if m.name == 'Chorus 1' then col = m.color end end
-  check(require('colors').from_native(col) == TEAL,
+  check(require('colors').from_native(chorus()) == TEAL,
         'region still gets COLOURED on the fallback path')
+
+  -- SetProjectMarker4 ignores colour 0, so the clear drops the enable bit
+  _G.reaper.get_action_context = function()
+    return false, NC .. '/MXM_AutoColor_ClearColors.lua', 0, 1, 0, 0, 0, ''
+  end
+  _G.reaper.ShowMessageBox = function(_, _, kind) return kind == 3 and 7 or 1 end
+  dofile(NC .. '/MXM_AutoColor_ClearColors.lua')
+  local c = chorus()
+  check(c ~= 0 and c & 0x1000000 == 0, 'region cleared by dropping the enable bit',
+        string.format('0x%08X', c))
+  check(require('colors').from_native(c) == nil, 'and then reads as default')
+
+  -- The cleared value still holds TEAL's RGB. Read as TEAL, it would look
+  -- "already right" and never be written again.
+  _G.reaper.get_action_context = function()
+    return false, NC .. '/MXM_AutoColor_ApplyAll.lua', 0, 1, 0, 0, 0, ''
+  end
+  dofile(NC .. '/MXM_AutoColor_ApplyAll.lua')
+  check(chorus() & 0x1000000 ~= 0 and require('colors').from_native(chorus()) == TEAL,
+        'a region cleared that way is coloured again', string.format('0x%08X', chorus()))
 end
 
 --------------------------------------------------- take colours mask items

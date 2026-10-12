@@ -44,7 +44,7 @@ Auto-apply does not undo a colour that you set by hand. If you change the colour
 To replace a hand-set colour or icon with the one from the matching rule, do one of the following:
 
 - You rename the object. AutoColor treats a new name as a request to apply the rules again.
-- You press **Apply now**, or run `MXM_AutoColor_ApplyAll.lua`. Either one applies the rules to every object, including objects you coloured by hand.
+- You press **Apply now** on the tab of that object's type, or run `MXM_AutoColor_ApplyAll.lua`. Either one applies the rules to every object it covers, including objects you coloured by hand.
 
 For example, a rule colours tracks containing `kick` red:
 
