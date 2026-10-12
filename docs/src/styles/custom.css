@@ -46,6 +46,35 @@
   vertical-align: -0.3em;
   border-radius: 0;
   cursor: default;
+  /* Starlight's max-width: 100% squashed it to the width of an icon-only table column. */
+  max-width: none;
+}
+
+/* Block, so no descender gap below it; centred both ways in its cell. */
+.sl-markdown-content td img.tb-icon {
+  display: block;
+  width: 1.75em;
+  height: 1.75em;
+  margin-inline: auto;
+}
+
+.sl-markdown-content td:has(> img.tb-icon) {
+  vertical-align: middle;
+}
+
+/* Script and icon names, unbroken, in the tables that list them. */
+.sl-markdown-content table:has(img.tb-icon) td code {
+  white-space: nowrap;
+}
+
+/* The icon column: equal space on both sides of the icon, 8px from the table edge and 8px
+   (the next cell's padding) from the name. */
+.sl-markdown-content table:has(img.tb-icon) :is(th, td):first-child {
+  padding-inline: 8px 0;
+}
+
+.sl-markdown-content table:has(img.tb-icon) :is(th, td):nth-child(2) {
+  padding-inline-start: 8px;
 }
 
 /* Generated colouring diagrams (scripts/diagrams.py). Transparent SVG, so they sit on the
