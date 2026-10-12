@@ -1,6 +1,6 @@
 --[[
 Description: AutoColor
-Version: 1.1.0beta2
+Version: 1.1.0
 Author: Michal MaXyM Bartak
 Links:
   GitHub https://github.com/michal-bartak/Reaper-AutoColor
@@ -27,7 +27,11 @@ Changelog:
   - Added: new track filters: has an instrument, has a MIDI input, has receives.
   - Added: SWS import.
   - Added: autostart at startup option (configurable in Options > Startup).
+  - Changed: Items column renamed to FI (force item colour).
+  - Changed: Apply now, Selection and Clear act on the open tab only.
   - Fixed: Toolbar buttons toggle without the "already running" prompt.
+  - Fixed: marker and region colours clear on Reaper before 7.62.
+  - Fixed: rule colours reapplied after a reset by Reaper or SWS.
   - Minor layout changes.
 
   Config file bumped to version 4. Earlier versions of AutoColor will open it

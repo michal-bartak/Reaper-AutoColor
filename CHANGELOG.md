@@ -9,7 +9,9 @@ versions follow ReaPack, where a letter suffix (`1.1.0beta2`) marks a pre-releas
 > The ReaPack changelog lives separately, in the `Changelog:` block of
 > [`Color/MXM_AutoColor.lua`](Color/MXM_AutoColor.lua).
 
-## [Unreleased]
+## [1.1.0] - 2026-10-12
+
+Includes all changes from 1.1.0beta1 and 1.1.0beta2.
 
 ### Changed
 
