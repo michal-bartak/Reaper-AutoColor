@@ -9,13 +9,13 @@ versions follow ReaPack, where a letter suffix (`1.1.0beta2`) marks a pre-releas
 > The ReaPack changelog lives separately, in the `Changelog:` block of
 > [`Color/MXM_AutoColor.lua`](Color/MXM_AutoColor.lua).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-03
 
 ### Added
 
 - **Short ramps** — a gradient over few objects takes the first shades of a longer one, to keep neighbours close in colour (Options > Gradients, default 4).
 
-Gradients over two or three objects change colour in existing projects the next time the rules are applied to them, by Apply now or when auto-apply starts on the project. To keep the previous colours, set Options > Gradients > Short ramps to off before opening those projects.
+In existing projects, the next time the rules are applied to them, the default (4) will be applied. To keep the previous colours, set Options > Gradients > Short ramps to off before opening those projects.
 
 ## [1.1.0] - 2026-10-12
 

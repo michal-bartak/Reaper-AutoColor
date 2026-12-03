@@ -1,6 +1,6 @@
 --[[
 Description: AutoColor
-Version: 1.1.0
+Version: 1.2.0
 Author: Michal MaXyM Bartak
 Links:
   GitHub https://github.com/michal-bartak/Reaper-AutoColor
@@ -21,21 +21,12 @@ About:
   MIT licensed. Source: <https://github.com/michal-bartak/Reaper-AutoColor>
 Metapackage: true
 Changelog:
-  - Requires Reaper 7.03 or later.
-  - Added: track icons support.
-  - Added: Children fill per rule selector to tracks (defaults in Options > Folders).
-  - Added: new track filters: has an instrument, has a MIDI input, has receives.
-  - Added: SWS import.
-  - Added: autostart at startup option (configurable in Options > Startup).
-  - Changed: Items column renamed to FI (force item colour).
-  - Changed: Apply now, Selection and Clear act on the open tab only.
-  - Fixed: Toolbar buttons toggle without the "already running" prompt.
-  - Fixed: marker and region colours clear on Reaper before 7.62.
-  - Fixed: rule colours reapplied after a reset by Reaper or SWS.
-  - Minor layout changes.
+  - Added: Short ramps option (Options > Gradients). A gradient over few
+    objects takes the first shades of a longer one, to keep neighbours close
+    in colour. Default: up to 4.
 
-  Config file bumped to version 4. Earlier versions of AutoColor will open it
-  in read-only mode.
+  Gradients over two or three objects change colour in existing projects at
+  the next apply. To keep the previous colours, set Short ramps to off.
 Provides:
   [main] /Reaper/Scripts/MXM_AutoColor/MXM_AutoColor_GUI.lua > ../MXM_AutoColor/
   [main] /Reaper/Scripts/MXM_AutoColor/MXM_AutoColor_AutoToggle.lua > ../MXM_AutoColor/
