@@ -23,10 +23,11 @@ Metapackage: true
 Changelog:
   - Added: Short ramps option (Options > Gradients). A gradient over few
     objects takes the first shades of a longer one, to keep neighbours close
-    in colour. Default: up to 4.
+    in colour. Default: 4.
 
-  Gradients over two or three objects change colour in existing projects at
-  the next apply. To keep the previous colours, set Short ramps to off.
+  In existing projects, the next time the rules are applied to them, the
+  default (4) will be applied. To keep the previous colours, set Options >
+  Gradients > Short ramps to off before opening those projects.
 Provides:
   [main] /Reaper/Scripts/MXM_AutoColor/MXM_AutoColor_GUI.lua > ../MXM_AutoColor/
   [main] /Reaper/Scripts/MXM_AutoColor/MXM_AutoColor_AutoToggle.lua > ../MXM_AutoColor/
