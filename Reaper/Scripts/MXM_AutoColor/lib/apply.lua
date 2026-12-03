@@ -378,14 +378,20 @@ function M.plan(entries, rules, options)
     end
   end
 
+  -- A short ramp is laid out over this many steps and uses the first ones.
+  -- Absent means the default, for the same reason as subfolder_splits_range.
+  local min_steps = tonumber(options.short_ramps)
+                    or rulesmod.DEFAULT_SHORT_RAMPS
+
   -- where each match sits in its gradient, for the "why is it this colour?" report
-  local grad = {}
+  local grad, steps = {}, {}
   for i = 1, #entries do
     local r = winner[i]
     if r then
       groupsize[i] = groups[r.id][gid[i]]
       if r.color2 then
-        grad[i] = { rank = rank[i], size = groupsize[i], group = gid[i] }
+        steps[i] = math.max(groupsize[i], min_steps)
+        grad[i] = { rank = rank[i], size = groupsize[i], steps = steps[i], group = gid[i] }
       end
     end
   end
@@ -396,7 +402,7 @@ function M.plan(entries, rules, options)
     local r = winner[i]
     if r then
       if r.color2 then
-        desired[i] = colors.gradient(r.color, r.color2, rank[i], groupsize[i])
+        desired[i] = colors.gradient(r.color, r.color2, rank[i], steps[i])
       else
         desired[i] = r.color
       end

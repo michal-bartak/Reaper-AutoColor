@@ -79,6 +79,12 @@ The **Auto** button in the AutoColor window shows `Auto: off`. Clicking it shows
 
 Run `MXM_AutoColor_AutoToggle.lua` once from REAPER's Action List. After that, the **Auto** button starts and stops auto-apply. See [Starting and stopping](/Reaper-AutoColor/usage/auto-apply/#starting-and-stopping).
 
+## Some objects stop following the rules after Undo
+
+You undid or redid a change in REAPER while auto-apply was running. Afterwards, some tracks, items, regions or markers keep their colour when the rules would give them a different one. For example, a track at the end of a gradient no longer changes when tracks are added to the gradient.
+
+Undo and Redo restore colours that auto-apply did not write, so auto-apply treats them as colours set by hand. Click **Apply now** on the tab of the affected object type. [Colours and icons set by hand](/Reaper-AutoColor/usage/auto-apply/#colours-and-icons-set-by-hand) explains the behaviour.
+
 ## A renamed item, region or marker keeps its old colour
 
 You renamed an item, region or marker, and auto-apply did not change its colour right away.

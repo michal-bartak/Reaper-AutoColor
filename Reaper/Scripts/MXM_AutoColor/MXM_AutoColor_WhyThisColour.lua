@@ -90,7 +90,11 @@ if r then
   -- which is otherwise impossible to reason about from the outside.
   local g = grad[idx]
   if g then
-    w('  gradient      : step %d of %d', g.rank, g.size)
+    w('  gradient      : step %d of %d', g.rank, g.steps)
+    if g.steps > g.size then
+      w('                  %d %s, short ramp', g.size,
+        g.size == 1 and 'match' or 'matches')
+    end
     w('                  spread across: %s',
       require('rules').GRADIENT_LABEL[r.gradient_scope] or '?')
     if g.size == 1 then

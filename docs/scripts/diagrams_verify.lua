@@ -37,7 +37,8 @@ for _, scn in ipairs(dofile('scenarios.lua')) do
                    spacer_above = e.spacer or nil, guid = 't' .. i }
   end
   local _, _, desired = apply.plan(entries, rules,
-    { propagate_folders = scn.folders, subfolder_splits_range = scn.split })
+    { propagate_folders = scn.folders, subfolder_splits_range = scn.split,
+      short_ramps = scn.short_ramps })
   print(scn.id)
   for i, e in ipairs(entries) do
     print(string.format('  %s\t%s', e.name, desired[i] and colors.tohex(desired[i]) or 'nil'))

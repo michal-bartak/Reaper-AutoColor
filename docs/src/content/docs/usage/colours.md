@@ -121,8 +121,8 @@ A rule with two colours gives each object it colours a different shade between t
 Within one ramp:
 
 - the first object receives exactly the first colour;
-- the last object receives exactly the second colour;
-- the objects in between receive evenly spaced shades.
+- the objects after it receive evenly spaced shades towards the second colour;
+- the last object receives exactly the second colour, unless the ramp has fewer objects than the value of the **Short ramps** setting. Such a ramp stops before the second colour, as described in [Short ramps](#short-ramps).
 
 The objects follow project order. Tracks are ordered from top to bottom. Items, regions and markers are ordered from left to right along the timeline. Each rule has its own ramps, and each tab is handled separately.
 
@@ -136,6 +136,33 @@ A ramp that contains only one object gives that object the first colour, because
 
 <figcaption>Two rules with two colours each. Each rule spreads its own ramp across the tracks it matches.</figcaption>
 </figure>
+
+### Short ramps
+
+If a ramp extends over very few objects, their colours can look unrelated. To keep the shades of a short ramp close together, AutoColor calculates a ramp with a fixed number of steps, and the objects receive the first shades of that ramp.
+
+The **Short ramps** is the number of steps AutoColor calculates for a short ramp. It also determines maximum number of objects considered a short ramp. 
+
+For example, a rule matches two tracks. Normally they would get first and last colors that may be significantly different. With **Short ramps** set to 4 (default), AutoColor calculates a 4-step gradient. The two tracks 
+receive the first two of them.
+
+<figure class="shot diagram">
+
+![Two short ramps, stopping short of the second colour](../../../assets/usage/diagrams/gradient-short-on.svg)
+
+<figcaption>Short ramps up to 4 (default): the red tracks receive the first two of four shades, and the blue tracks the first three.</figcaption>
+</figure>
+
+<figure class="shot diagram">
+
+![The same two short ramps, each reaching its second colour](../../../assets/usage/diagrams/gradient-short-off.svg)
+
+<figcaption>Short ramps off: each ramp ends at the second colour, so the two red tracks receive the two end colours.</figcaption>
+</figure>
+
+:::note
+To show the effect of each setting clearly, all other diagrams on this page use **Short ramps** set to **off**.
+:::
 
 ### Spread across
 

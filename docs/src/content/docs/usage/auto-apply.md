@@ -52,6 +52,15 @@ For example, a rule colours tracks containing `kick` red:
 1. You pick blue for the track in REAPER. The track stays blue.
 1. You rename the track to `Kick In`. Auto-apply colours it red again.
 
+Undo in REAPER can have the same effect as setting a colour by hand. With **Undo points for automatic changes** off *(default)*, the colours that auto-apply writes are not part of REAPER's undo history. When you undo a change of your own, such as pasting a track, REAPER restores the colours that the objects had before that change. Auto-apply did not write the restored colours, so it treats them as colours set by hand and keeps them. Redo has the same effect. To give these objects the colours from the rules again, press **Apply now** on the tab of their object type.
+
+For example, a rule with two colours spreads a gradient across tracks named `red`:
+
+1. Four tracks are named `red`. Auto-apply spreads the gradient across them, so the fourth track receives the second colour.
+1. You paste a fifth `red` track below them. Auto-apply gives the new track the second colour, and changes the fourth track to a shade between the two colours.
+1. You undo the paste. REAPER removes the pasted track and gives the fourth track the second colour again, as before the paste. Auto-apply now treats that colour as set by hand.
+1. You paste the track again. Auto-apply gives the new track the second colour, but the fourth track keeps the second colour too, even though the gradient now gives it a shade between the two colours.
+
 A track's colour and its icon are handled separately. Changing a track's icon by hand does not stop auto-apply from setting its colour, and changing its colour by hand does not stop auto-apply from setting its icon.
 
 Auto-apply keeps a hand-set colour or icon only if you set it while auto-apply is running on that project. In the following cases, auto-apply replaces hand-set colours and icons with the ones from the matching rules:

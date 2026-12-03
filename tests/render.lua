@@ -692,6 +692,8 @@ do -- the dialog body: every control it is supposed to offer
         'the Folders section offers the subfolder split checkbox')
   check(rec.labels['Tracks##propagate_folders'] and rec.labels['Icons##propagate_icons'],
         'and a Children default for tracks and for icons')
+  check(rec.labels['Short ramps'],
+        'the Gradients section offers Short ramps')
   check(rec.labels['Example rules'], 'the rules file section offers Example rules')
   check(rec.labels['Remove Rules'], 'and Remove Rules')
   check(rec.seen.SetTooltip, 'and the dialog explains itself')

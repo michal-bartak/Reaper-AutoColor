@@ -387,9 +387,46 @@ for the next Apply — the same as editing a colour.
 inspecting the project. Colour would then depend on a global heuristic that
 flips on a single structural edit, with nothing in the UI explaining why.
 
-The real fix for gradient instability is a fixed denominator (a per-rule
-`gradient_steps`, 0 = use the group size) so adding a member does not move the
-existing ones. That is orthogonal to grouping and not done here.
+### Short ramps
+
+`short_ramps`, a global option in **Options → Gradients**, default 4.
+A group smaller than N is coloured as steps 1..size of an N-step ramp,
+so a 2-track run no longer puts both end colours side by side. It is the last
+step of `plan()` only — the denominator becomes `max(groupsize, N)` — so
+grouping, `rank` and `colors.gradient` are untouched. Values below 3 change
+nothing: a ramp of one is flat and a ramp of two already spans both ends.
+
+Named *Short ramps*, shown as "up to N", rather than *Minimum gradient steps*:
+the value is the largest ramp it changes, and "minimum" suggested the
+opposite. It also matches the docs section that explains it.
+
+**Default 4 for everyone, upgrades included** — a default-on change of
+appearance, as with the subfolder split above and for the same reason:
+grandfathering existing configs onto 0 would leave the option off for the
+people with the most short ramps already painted. Nothing repaints on upgrade
+by itself; a project changes when auto-apply starts on it or at Apply Now, and
+setting the option to off first leaves every project as it was. The default
+lives in `rules.DEFAULT_SHORT_RAMPS`, shared by the config default and
+`plan()`'s fallback for a bare options table, so a preview and an Apply agree.
+The grouping tests pin `short_ramps = 0`: they are about where a group
+starts and ends, which padding would blur.
+
+No config version bump: a missing key means the default, and an older build
+saving the file drops only this one option back to 4. A bump would instead
+open the file read-only there, losing every rule edit.
+
+Global rather than per rule: one number covers the complaint, and the Colour
+column already holds two swatches, a remove button and the spread combo. The
+right N arguably depends on how far apart a rule's two colours are; a per-rule
+override can be added later without changing the global's meaning.
+
+Colour 1 stays the anchor and the padding goes at colour 2's end, so a short
+ramp still starts where a long one does. Centring the used steps was not
+chosen: the first member would then no longer carry the rule's first colour.
+
+It is a minimum, not a fixed denominator. A per-rule fixed `gradient_steps`
+(so that adding a member does not move the existing ones) would also fix
+gradient instability, but needs an answer for groups larger than N; not built.
 
 ### Folders propagate a RULE, not a colour
 
@@ -714,6 +751,24 @@ pressed. It does not apply to unmatched objects under *reset when unmatched*,
 because the loop records "we wrote nothing" rather than "we wrote default", so
 there is no baseline to compare a later manual change against. Apply Now
 overrules in both cases.
+
+### Undo reads as a hand-picked colour
+
+With `auto_undo` off, the loop's writes are outside REAPER's undo history, so
+undoing a user action restores colours the loop overwrote. The object's colour
+then differs from `applied` under an unchanged name — indistinguishable from a
+manual pick — and it is held until renamed or Apply Now. Pre-existing, but
+invisible on the last step of a plain gradient, which always wants colour 2;
+`short_ramps` made it visible, because that step now moves as the ramp
+grows.
+
+Considered and not built: remember the last few colours written per object and
+treat a return to any of them as undo/redo. One remembered value is not enough
+— several undos reach further back. It would have had to exclude the colour
+from before the first write (a hand reset to default must stay an override)
+and stay off under `auto_undo`, where undoing the loop's own write is a
+deliberate request that the override is what honours. Documented instead;
+Apply Now recovers.
 
 ## The window's buttons act on the open tab
 

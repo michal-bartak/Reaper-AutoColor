@@ -66,6 +66,7 @@ The file has three parts: `version`, `options` and `rules`. Here is a short exam
     "propagate_folders": "fill_unmatched",
     "propagate_icons": "off",
     "subfolder_splits_range": true,
+    "short_ramps": 4,
     "clear_unmatched": { "track": false, "item": true, "region": false, "marker": false, "icon": false },
     "auto_undo": false,
     "tick_interval": 0.2,
@@ -96,6 +97,7 @@ Each field under `options` corresponds to a setting in the [Options](/Reaper-Aut
 
 | Field | Setting in Options | Default | Allowed values |
 |---|---|---|---|
+| `short_ramps` | Gradients → Short ramps | `4` | 0 to 16; values below 3 mean off |
 | `propagate_folders` | Folders → Tracks | `"fill_unmatched"` | `"fill_unmatched"` (**fill**), `"force"`, `"off"` |
 | `propagate_icons` | Folders → Icons | `"off"` | `"off"`, `"fill_unmatched"` (**fill**), `"force"` |
 | `subfolder_splits_range` | Subfolder splits the parent's colour range | `true` | `true`, `false` |

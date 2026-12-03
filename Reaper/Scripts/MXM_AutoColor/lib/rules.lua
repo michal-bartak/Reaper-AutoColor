@@ -124,6 +124,11 @@ function M.children_mode(r, options, kind)
   return options.propagate_folders or 'fill_unmatched'
 end
 
+-- Options > Gradients > Short ramps when nothing says otherwise.
+-- Shared by config.lua's default and plan()'s fallback for a bare options
+-- table, so a preview and an Apply cannot disagree about it.
+M.DEFAULT_SHORT_RAMPS = 4
+
 --- Can this kind use this grouping? Folder structure only means something for
 --- tracks; everything else can at least be grouped into runs.
 function M.gradient_scope_applies(scope, kind)

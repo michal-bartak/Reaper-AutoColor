@@ -643,6 +643,11 @@ do -- a boolean that defaults TRUE must survive a config written before it exist
           .options.subfolder_splits_range == false, 'an explicit false is kept')
   check(CF.normalize{ options = { subfolder_splits_range = 'yes' } }
           .options.subfolder_splits_range == true, 'junk falls back to the default')
+  local function ms(v) return CF.normalize{ options = { short_ramps = v } }
+                              .options.short_ramps end
+  check(ms(nil) == 4, 'short ramps defaults to 4', tostring(ms(nil)))
+  check(ms(3.7) == 3, 'and is a whole number', tostring(ms(3.7)))
+  check(ms(99) == 16 and ms(-1) == 0, 'clamped to its range')
 end
 
 do -- ids must be unique ACROSS kinds; they key GUI widgets and the undo stack
@@ -1237,10 +1242,55 @@ end
 do
   local rs = ruleset{ track = { { mode = 'substring', pattern = 'T', color = RED,
                                   color2 = BLU } } }
-  local m = planmap({ tr('T1'), tr('T2'), tr('T3') }, rs, { propagate_folders = 'off' })
+  local m = planmap({ tr('T1'), tr('T2'), tr('T3') }, rs, { propagate_folders = 'off',
+                                                           short_ramps = 0 })
   check(m['T1'] == RED, 'gradient starts at the first colour')
   check(m['T3'] == BLU, 'gradient ends at the second colour')
   check(m['T2'] ~= RED and m['T2'] ~= BLU, 'gradient middle is distinct')
+end
+
+do -- Short ramps pads a short ramp instead of stretching it
+  local rs = ruleset{ track = { { mode = 'substring', pattern = 'T', color = RED,
+                                  color2 = BLU } } }
+  local three = { tr('T1'), tr('T2'), tr('T3') }
+  local m = planmap(three, rs, { propagate_folders = 'off', short_ramps = 5 })
+  check(m['T1'] == RED, 'a padded ramp still starts at the first colour')
+  check(m['T3'] == CO.gradient(RED, BLU, 3, 5), 'and its last member is step 3 of 5')
+  check(m['T3'] ~= BLU, 'so it stops short of the second colour')
+
+  local _, _, _, _, _, grad = AP.plan(three, rs, { propagate_folders = 'off',
+                                                   short_ramps = 5 })
+  check(grad[3].rank == 3 and grad[3].size == 3 and grad[3].steps == 5,
+        'the report sees the padded step count beside the real group size')
+
+  local plain = planmap(three, rs, { propagate_folders = 'off', short_ramps = 0 })
+  for _, n in ipairs({ 0, 1, 2, 3 }) do
+    local mm = planmap(three, rs, { propagate_folders = 'off', short_ramps = n })
+    check(mm['T1'] == plain['T1'] and mm['T2'] == plain['T2'] and mm['T3'] == plain['T3'],
+          'a value no larger than the ramp changes nothing', 'short ramps ' .. n)
+  end
+
+  local six = { tr('T1'), tr('T2'), tr('T3'), tr('T4'), tr('T5'), tr('T6') }
+  local a = planmap(six, rs, { propagate_folders = 'off', short_ramps = 0 })
+  local b = planmap(six, rs, { propagate_folders = 'off', short_ramps = 5 })
+  local same = true
+  for k, v in pairs(a) do if b[k] ~= v then same = false end end
+  check(same and b['T6'] == BLU, 'a ramp longer than the value is untouched')
+
+  -- A bare options table must mean the default, as it does through the config,
+  -- or a preview and an Apply could disagree.
+  local bare = planmap(three, rs, { propagate_folders = 'off' })
+  check(bare['T3'] == CO.gradient(RED, BLU, 3, 4),
+        'with the option absent a short ramp is padded to the default 4')
+end
+
+-- Grouping is tested on short ramps, which the default Short ramps would
+-- pad. Full ramps keep each test below about where a group starts and ends.
+local planmap_padded = planmap
+local function planmap(entries, rules, opts)
+  opts = opts or {}
+  if opts.short_ramps == nil then opts.short_ramps = 0 end
+  return planmap_padded(entries, rules, opts)
 end
 
 --------------------------------------------------- gradient grouping
@@ -1791,7 +1841,8 @@ do -- the hot and cold auto-loop sweeps must agree about track colours.
   end
   cold[#cold + 1] = item('x', { on = 'Str1' })
   cold[#cold + 1] = region('R1')
-  local _, _, desired = AP.plan(cold, rs, { propagate_folders = 'off' })
+  local _, _, desired = AP.plan(cold, rs, { propagate_folders = 'off',
+                                            short_ramps = 0 })
 
   local same = true
   for i, e in ipairs(cold) do

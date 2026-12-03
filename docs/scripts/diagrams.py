@@ -37,6 +37,12 @@ PALETTE = {
     "blue":   ("#A6C4EE", "#48699F"),
     "yellow": ("#EFD79A", "#9E8434"),
 }
+# Options > Gradients > Short ramps for a scenario that does not set
+# `short_ramps`. Off, not the tool's default of 4: with every ramp ending at the second
+# colour, a figure shows plainly where one ramp ends and the next begins. Only the
+# Short ramps figures set it.
+DEFAULT_SHORT_RAMPS = 0
+
 UNMATCHED = "#DEDEE2"       # a track no rule reached
 SEPARATOR = "#4A4A52"       # the "a visual spacer sits here" band of a break square
 INK       = "#33333A"       # label on a light square
@@ -121,6 +127,26 @@ SCENARIOS = [
         rules=[rule("red*", "red", "red", "run"), rule("green*", "green")],
         tracks=[t("red1"), t("red2"), t("red3"), t("bass", alt=["green", SPACER_BAND]),
                 t("red4"), t("red5"), t("red6")],
+    ),
+
+    # Short ramps: the same tracks without and with Options > Short ramps. A
+    # 2-track ramp without it puts both end colours side by side.
+    dict(
+        id="gradient-short-off",
+        page="colours",
+        title="Short ramps span both colours",
+        setting="short ramps: off",
+        rules=[rule("red*", "red", "red"), rule("blue*", "blue", "blue")],
+        tracks=[t("red1"), t("red2"), t("blue1"), t("blue2"), t("blue3")],
+    ),
+    dict(
+        id="gradient-short-on",
+        page="colours",
+        title="Short ramps take the first steps of a longer one",
+        setting="short ramps: up to 4 (default)",
+        short_ramps=4,
+        rules=[rule("red*", "red", "red"), rule("blue*", "blue", "blue")],
+        tracks=[t("red1"), t("red2"), t("blue1"), t("blue2"), t("blue3")],
     ),
 
     # The premise the subfolder option modifies: one ramp per folder. A folder PARENT is
@@ -350,6 +376,7 @@ def solve(scn):
     rules = scn["rules"]
     policy = scn.get("folders", "fill_unmatched")
     split = scn.get("split", True)
+    min_steps = scn.get("short_ramps", DEFAULT_SHORT_RAMPS)
     fg = folder_groups(tracks, split)
 
     # 1a. the rule each track matches on its own name
@@ -406,7 +433,7 @@ def solve(scn):
         c1, dark = PALETTE[r["color"]]
         if r["color2"]:
             c2 = PALETTE[r["color2"]][1] if r["color2"] == r["color"] else PALETTE[r["color2"]][0]
-            n = groups[id(r)][gid[i]]
+            n = max(groups[id(r)][gid[i]], min_steps)
             fills.append(c1 if n <= 1 else lerp(c1, c2, (rank[i] - 1) / (n - 1)))
         else:
             fills.append(c1)
@@ -583,8 +610,9 @@ def lua_table():
         return {None: "nil", True: "true", False: "false"}.get(v, '"%s"' % v)
     out = ["return {"]
     for s in SCENARIOS:
-        out.append("{ id=%s, folders=%s, split=%s, rules={"
-                   % (lv(s["id"]), lv(s.get("folders")), lv(s.get("split"))))
+        out.append("{ id=%s, folders=%s, split=%s, short_ramps=%d, rules={"
+                   % (lv(s["id"]), lv(s.get("folders")), lv(s.get("split")),
+                      s.get("short_ramps", DEFAULT_SHORT_RAMPS)))
         for r in s["rules"]:
             c1 = int(PALETTE[r["color"]][0][1:], 16)
             c2 = "nil"

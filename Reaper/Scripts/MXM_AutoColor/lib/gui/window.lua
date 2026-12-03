@@ -87,7 +87,7 @@ local pending_font = nil
 -- The main window's geometry, remembered by M.draw. The dialog centres on it
 -- but is drawn after End(), where GetWindowPos has no window left to report.
 -- Seeded with the first-use size from MXM_AutoColor_GUI.lua.
-local main_x, main_y, main_w, main_h = 0, 0, 78 * 14, 44 * 14
+local main_x, main_y, main_w, main_h = 0, 0, 78 * 14, 36 * 14 + 220
 
 ------------------------------------------------------------------ SWS import
 --- The confirmation: counts only.
@@ -153,7 +153,26 @@ function M.draw_options(FS)
   local o = st.cfg.options
   local rv, v
 
-  theme.section('Folders')
+  theme.section('Gradients')
+  ImGui.SetNextItemWidth(ctx, FS * 10)
+  -- Below 3 a ramp already spans both colours, so those values all mean off:
+  -- the slider's one 'off' stop is 2, saved as 0.
+  local ms = math.max(math.floor(o.short_ramps), 2)
+  rv, v = ImGui.SliderInt(ctx, 'Short ramps', ms, 2, 16,
+                          ms < 3 and 'off' or 'up to %d')
+  -- one undo step per drag, not one per value passed through
+  if ImGui.IsItemActivated(ctx) then app.snapshot() end
+  if rv then
+    -- Ctrl+click typing is not clamped to the slider's range
+    o.short_ramps = v < 3 and 0 or math.min(v, 16)
+    app.mark_dirty()
+  end
+  if ImGui.IsItemHovered(ctx) then
+    ImGui.SetTooltip(ctx, 'Prevents sharp jumps in short ramps by using\n' ..
+                          'the first shades of a ramp with this many steps.')
+  end
+
+  theme.section('Folders', true)
   -- What a rule's Children 'default' means, one per list.
   for _, f in ipairs({ { 'propagate_folders', 'Tracks' }, { 'propagate_icons', 'Icons' } }) do
     local key, label = f[1], f[2]

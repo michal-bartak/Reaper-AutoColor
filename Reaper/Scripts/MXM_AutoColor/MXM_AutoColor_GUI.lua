@@ -84,7 +84,10 @@ local function frame()
   local FS = ImGui.GetFontSize(ctx)
   theme.push(FS)               -- before Begin, so the window itself is rounded
 
-  ImGui.SetNextWindowSize(ctx, FS * 78, FS * 44, ImGui.Cond_FirstUseEver)
+  -- Taller than the Options dialog at every text size (measured: about
+  -- FS * 35.5 + 190, part of it not scaling with the font), so the dialog
+  -- opens inside the window it belongs to.
+  ImGui.SetNextWindowSize(ctx, FS * 78, FS * 36 + 220, ImGui.Cond_FirstUseEver)
   local visible, open = ImGui.Begin(ctx, 'AutoColor', true)
 
   if visible then

@@ -3,7 +3,7 @@ title: Options
 description: The settings in the Options dialog, what each one does, and when to change it
 ---
 
-The **Options** dialog holds the settings that are not part of an individual rule: whether the tracks inside a folder take the folder track's colour, what happens to objects that no rule matches, how auto-apply behaves, and the size of the text in the window. It also has buttons that replace, remove or import the whole rule set.
+The **Options** dialog holds the settings that are not part of an individual rule: how gradients are shaded when they cover only a few objects, whether the tracks inside a folder take the folder track's colour, what happens to objects that no rule matches, how auto-apply behaves, and the size of the text in the window. It also has buttons that replace, remove or import the whole rule set.
 
 To open the dialog, click **Options** at the right-hand end of the action bar, the row of buttons below the rule list in the AutoColor window.
 
@@ -17,6 +17,12 @@ To open the dialog, click **Options** at the right-hand end of the action bar, t
 Options apply to every project and are saved in the [config file](/Reaper-AutoColor/configuration/config-file/), together with the rules.
 
 While the Options dialog is open, the AutoColor window behind it is dimmed and does not respond to clicks. The dialog stays open when you switch to another application or click elsewhere in REAPER. To close it, click **Close**, click the close button in its title bar, or press `Escape`.
+
+## Gradients
+
+### Short ramps
+
+Affects only rules with two colours, which spread a gradient across the objects they match. Up to 4 *(default)*, up to any value from 3 to 16, or off. A gradient over this many objects or fewer uses only the first shades of a gradient with this number of steps, so that neighbouring objects receive similar shades. [Short ramps](/Reaper-AutoColor/usage/colours/#short-ramps) explains the setting with examples.
 
 ## Folders
 

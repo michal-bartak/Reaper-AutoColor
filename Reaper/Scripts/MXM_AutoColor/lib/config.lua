@@ -50,6 +50,11 @@ local OPTION_SPEC = {
   -- gradient ramp running straight through one reads as a bug. Off is the older
   -- behaviour, one ramp per folder however deeply it is nested.
   subfolder_splits_range = { default = true, kind = 'boolean' },
+  -- A ramp shorter than this takes the first shades of one this long, so two
+  -- or three neighbours do not jump from one end colour to the other. Below 3
+  -- it has no effect; 0 is off.
+  short_ramps            = { default = rulesmod.DEFAULT_SHORT_RAMPS, kind = 'number',
+                             min = 0, max = 16, integer = true },
   auto_undo              = { default = false, kind = 'boolean' },
   tick_interval          = { default = 0.20, kind = 'number', min = 0.05, max = 2.0 },
   cold_budget_ms         = { default = 4,    kind = 'number', min = 1,    max = 50 },
@@ -147,6 +152,7 @@ local function normalize_options(o)
     elseif spec.kind == 'number' then
       v = tonumber(v)
       if v == nil then v = spec.default end
+      if spec.integer then v = math.floor(v) end
       if spec.min and v < spec.min then v = spec.min end
       if spec.max and v > spec.max then v = spec.max end
       out[k] = v
